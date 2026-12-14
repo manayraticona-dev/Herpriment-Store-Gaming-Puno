@@ -29,7 +29,7 @@ Proyecto final del curso **Base de Datos I**.
 sql/              Base de datos: migraciones V0xx, mantenimiento, respaldo y réplica
 api-tienda/       API: routes -> services -> repositories
 frontend-tienda/  Web
-docs/             Modelo, guía de estudio y evidencias
+docs/             Modelo, diccionario, consultas, seguridad, historias, guía y evidencias
 .github/          Integración continua y Dependabot
 ```
 
@@ -166,7 +166,11 @@ git push origin v1.0.0
 ## Documentación
 
 - [Guía de estudio](docs/guia-de-estudio.md)
-- [Modelo entidad-relación](docs/MER.md)
+- [Modelo entidad-relación](docs/MER.md) · [modelo relacional](docs/modelo-relacional.md) · [normalización](docs/normalizacion.md)
+- [Diccionario de datos](docs/diccionario-datos.md)
+- [Consultas y álgebra relacional](docs/consultas-algebra.md)
+- [Seguridad](docs/seguridad.md)
+- [Historias de usuario](docs/historias-usuario.md) · [pruebas E2E](docs/pruebas-e2e.md)
 - [Respaldo y restauración](docs/backup-restore.md)
 - [Réplica y failover](sql/replicacion/pasos.md)
 - [Evidencias](docs/evidencias/)

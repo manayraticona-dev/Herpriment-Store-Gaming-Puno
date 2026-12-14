@@ -1,5 +1,17 @@
 # Guía de estudio
 
+## Orden para estudiar la noche anterior
+
+| Orden | Qué repasar | Dónde | Tiempo |
+|---|---|---|---|
+| 1 | Las frases de cada fase y sus preguntas probables | Este archivo | 30 min |
+| 2 | El MER, las llaves y la normalización | [MER.md](MER.md), [modelo-relacional.md](modelo-relacional.md), [normalizacion.md](normalizacion.md) | 30 min |
+| 3 | Las consultas 3, 8, 10 y 12 (diferencia, HAVING, división, máximo sin MAX) | [consultas-algebra.md](consultas-algebra.md) | 40 min |
+| 4 | Roles, vistas, procedimientos y OWASP | [seguridad.md](seguridad.md) | 30 min |
+| 5 | Planes con y sin índice | Fase 3, más abajo | 15 min |
+| 6 | Respaldo, RPO y RTO | [backup-restore.md](backup-restore.md) | 15 min |
+| 7 | Demo: una venta de principio a fin | HU-10 en [historias-usuario.md](historias-usuario.md) | 15 min |
+
 ## Fase 0: preparación
 
 | Concepto | En simple | Comparado con clase | Si el docente pregunta |
@@ -306,3 +318,19 @@ La web (`frontend-tienda/`) no sabe SQL: solo llama a la API y dibuja la respues
 - **¿Diferencia entre unitaria e integración?** La unitaria prueba una regla sola; la de integración prueba la app junto con la base.
 - **¿Por qué la integración no corre en GitHub?** Necesita mi Firebird y mis claves, que no se suben.
 - **¿Probaste de punta a punta (E2E)?** A mano, por historia de usuario; automatizarlo (Playwright) quedó fuera por tiempo.
+
+## Fase 9: documentación y álgebra relacional
+
+| Concepto | En simple | Comparado con clase | Si el docente pregunta |
+|---|---|---|---|
+| Diccionario de datos | Lista de cada columna: tipo, nulo y para qué sirve | La descripción de tablas de clase, completa | "Sale de la propia base (`RDB$`)" |
+| Trazabilidad | Seguir un pedido del usuario hasta la base y su prueba | Nuevo | "Cada historia tiene pantalla, endpoint y procedimiento" |
+| Prueba E2E | Probar como lo haría una persona | Nuevo | "Las hice a mano, por historia de usuario" |
+| División | "Los que tienen **todos**" | `GROUP BY ... HAVING COUNT(DISTINCT)` | "Cuento sus categorías y comparo con el total" |
+| Máximo sin `MAX` | Quitar los que pierden contra alguien | El mínimo sin `MIN` de clase, al revés | "Comparo la tabla consigo misma" |
+
+### Preguntas probables
+- **¿Diferencia entre `WHERE` y `HAVING`?** `WHERE` filtra filas antes de agrupar; `HAVING` filtra grupos.
+- **¿Por qué no usaste `INTERSECT`?** Firebird no lo tiene; se escribe con `IN`.
+- **¿Por qué excluyes a "Cliente varios"?** No es una persona: agrupa las ventas sin datos.
+- **¿Por qué la consulta 3 da 0 filas?** Con los datos de prueba todo se vendió; al crear un producto aparece.
