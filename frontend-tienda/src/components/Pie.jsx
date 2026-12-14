@@ -7,7 +7,7 @@ export default function Pie() {
     <footer className="no-imprimir pie">
       <div className="mx-auto grid max-w-6xl items-center gap-6 px-4 py-8 text-sm sm:grid-cols-3">
         <div className="flex items-center gap-3">
-          <Mascota className="h-20 w-[4.5rem] shrink-0" />
+          <Mascota className="h-20 w-18 shrink-0" />
           <p><span className="marca">Herpriment<small>Store Gaming Puno</small></span></p>
         </div>
         <div className="flex flex-col gap-2">
