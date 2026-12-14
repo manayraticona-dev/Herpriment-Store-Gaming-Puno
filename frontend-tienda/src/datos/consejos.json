@@ -1,0 +1,16 @@
+[
+  {"ruta": "/catalogo", "pose": "lupa", "textos": ["Busca escribiendo cómo empieza el nombre, con mayúscula: «Mando».", "Marca «Solo ofertas» para ahorrar unos soles.", "Elige una plataforma y la página cambia de color."]},
+  {"ruta": "/producto", "pose": "senala", "textos": ["Puedes pedir hasta 5 unidades de cada producto.", "¿Te gustó? Agrégalo y lo recoges en tienda."]},
+  {"ruta": "/carrito", "pose": "bolsa", "textos": ["Para confirmar el pedido necesitas iniciar sesión.", "No hay pago en línea: pagas en la tienda."]},
+  {"ruta": "/checkout", "pose": "bolsa", "textos": ["La primera vez te pedimos DNI y teléfono para entregarte el pedido."]},
+  {"ruta": "/servicio-tecnico", "pose": "herramienta", "textos": ["Piénsalo bien antes de flashear: puedes perder la garantía del fabricante.", "El avance de tu reparación se ve en «Mi cuenta»."]},
+  {"ruta": "/login", "pose": "saluda", "textos": ["Nunca compartas tu contraseña, ni conmigo."]},
+  {"ruta": "/registro", "pose": "saluda", "textos": ["La contraseña lleva 8 caracteres o más, con una letra y un número."]},
+  {"ruta": "/mfa", "pose": "piensa", "textos": ["Abre tu app de códigos y escribe los 6 dígitos."]},
+  {"ruta": "/mi-cuenta", "pose": "control", "textos": ["Aquí ves tus pedidos y reparaciones.", "Un pedido pendiente todavía se puede cancelar."]},
+  {"ruta": "/trabajo/caja", "pose": "bolsa", "textos": ["F2 busca un producto y F9 cobra."]},
+  {"ruta": "/trabajo/taller", "pose": "herramienta", "textos": ["Escribe el diagnóstico antes de pasar la orden a diagnosticada."]},
+  {"ruta": "/trabajo", "pose": "piensa", "textos": ["Atiende primero los pedidos pendientes."]},
+  {"ruta": "/admin", "pose": "lupa", "textos": ["En Auditoría ves quién cambió qué y cuándo."]},
+  {"ruta": "/", "pose": "saluda", "textos": ["¡Hola! Elige tu mundo y te muestro los productos.", "Las ofertas tienen el precio anterior tachado.", "Con la luna cambias a modo oscuro.", "¿Frío? El copo enciende o apaga la nieve."]}
+]

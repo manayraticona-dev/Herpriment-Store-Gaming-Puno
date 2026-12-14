@@ -1,0 +1,46 @@
+# QUÉ HACE: en cada push y pull request, GitHub revisa el código.
+# POR QUÉ ASÍ: integración continua (ARQ-05); el umbral de cobertura es 70 % (ARQ-03).
+# CÓMO EXPLICARLO: "si el linter, una prueba o la compilación fallan, se marca en rojo".
+# Las pruebas de integración no van aquí: necesitan Firebird y se corren en la laptop.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api-tienda
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: api-tienda/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:cobertura
+      - run: npm audit --omit=dev --audit-level=high
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend-tienda
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend-tienda/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build

@@ -1,0 +1,29 @@
+{
+  "name": "api-tienda",
+  "version": "1.0.0",
+  "description": "API de Herpriment Store Gaming Puno",
+  "private": true,
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "helmet": "^9.0.0",
+    "node-firebird": "2.27.0",
+    "pino": "^10.4.0",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file=.env server.js",
+    "start": "node --env-file=.env server.js",
+    "lint": "eslint .",
+    "test": "node --test \"test/unit/**/*.test.js\"",
+    "test:cobertura": "node --test --experimental-test-coverage --test-coverage-include=\"src/services/**\" --test-coverage-include=\"src/seguridad/**\" --test-coverage-include=\"src/validar.js\" --test-coverage-lines=70 \"test/unit/**/*.test.js\"",
+    "test:integracion": "node --env-file=.env --test --test-concurrency=1 \"test/integracion/**/*.test.js\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
+  }
+}

@@ -1,0 +1,2247 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Herpriment Store Gaming Puno",
+    "version": "1.0.0",
+    "description": "Pruebe cada endpoint con \"Try it out\". El token CSRF se agrega solo."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "paths": {
+    "/salud": {
+      "get": {
+        "tags": [
+          "1. Entrar"
+        ],
+        "summary": "API y base en pie; conexión cifrada",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "503": {
+            "description": "Base de datos caída"
+          }
+        }
+      }
+    },
+    "/auth/sesion": {
+      "get": {
+        "tags": [
+          "1. Entrar"
+        ],
+        "summary": "Quién soy y mi token CSRF",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "1. Entrar"
+        ],
+        "summary": "Iniciar sesión (al 5to fallo se bloquea 15 minutos)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "usuario": "admin",
+                "clave": "ESCRIBA_SU_CLAVE"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "423": {
+            "description": "Cuenta bloqueada"
+          },
+          "429": {
+            "description": "Demasiados intentos"
+          }
+        }
+      }
+    },
+    "/auth/mfa": {
+      "post": {
+        "tags": [
+          "1. Entrar"
+        ],
+        "summary": "Código de 6 dígitos del celular (solo admin)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "codigo": "000000"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "429": {
+            "description": "Demasiados intentos"
+          }
+        }
+      }
+    },
+    "/auth/registro": {
+      "post": {
+        "tags": [
+          "1. Entrar"
+        ],
+        "summary": "Registro de un comprador",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "usuario": "comprador2",
+                "clave": "ESCRIBA_UNA_CLAVE",
+                "nombres": "Rosa",
+                "apellidos": "Cutipa",
+                "correo": "rosa@example.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          },
+          "429": {
+            "description": "Demasiados intentos"
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "1. Entrar"
+        ],
+        "summary": "Cerrar sesión",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      }
+    },
+    "/catalogo": {
+      "get": {
+        "tags": [
+          "2. Catálogo (público)"
+        ],
+        "summary": "Productos activos",
+        "parameters": [
+          {
+            "name": "categoria",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "plataforma",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "condicion",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "formato",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "busqueda",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "Mando"
+          },
+          {
+            "name": "orden",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "nombre"
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          }
+        }
+      }
+    },
+    "/catalogo/ofertas": {
+      "get": {
+        "tags": [
+          "2. Catálogo (público)"
+        ],
+        "summary": "Solo ofertas",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          }
+        }
+      }
+    },
+    "/catalogo/{id}": {
+      "get": {
+        "tags": [
+          "2. Catálogo (público)"
+        ],
+        "summary": "Un producto",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "404": {
+            "description": "No encontrado"
+          }
+        }
+      }
+    },
+    "/productos": {
+      "get": {
+        "tags": [
+          "3. Caja (vendedor o admin)"
+        ],
+        "summary": "Productos con stock exacto",
+        "parameters": [
+          {
+            "name": "busqueda",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "MAN001"
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      }
+    },
+    "/clientes": {
+      "get": {
+        "tags": [
+          "3. Caja (vendedor o admin)"
+        ],
+        "summary": "Clientes (datos tapados)",
+        "parameters": [
+          {
+            "name": "dni",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "70000001"
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "3. Caja (vendedor o admin)"
+        ],
+        "summary": "Cliente nuevo",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "dni": "45678912",
+                "nombres": "Pedro",
+                "apellidos": "Huanca",
+                "telefono": "951234567",
+                "correo": "pedro@example.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      }
+    },
+    "/clientes/{id}": {
+      "put": {
+        "tags": [
+          "3. Caja (vendedor o admin)"
+        ],
+        "summary": "Editar cliente",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "dni": "45678912",
+                "nombres": "Pedro",
+                "apellidos": "Huanca",
+                "telefono": "951234567",
+                "correo": "pedro@example.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      }
+    },
+    "/ventas": {
+      "post": {
+        "tags": [
+          "3. Caja (vendedor o admin)"
+        ],
+        "summary": "Registrar venta (el precio lo pone la base)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "idCliente": 2,
+                "metodoPago": "EFECTIVO",
+                "items": [
+                  {
+                    "idProducto": 24,
+                    "cantidad": 1,
+                    "descuento": 0
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "3. Caja (vendedor o admin)"
+        ],
+        "summary": "Historial de ventas",
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      }
+    },
+    "/ventas/{id}": {
+      "get": {
+        "tags": [
+          "3. Caja (vendedor o admin)"
+        ],
+        "summary": "Boleta con sus líneas",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "404": {
+            "description": "No encontrado"
+          }
+        }
+      }
+    },
+    "/ventas/{id}/anular": {
+      "patch": {
+        "tags": [
+          "3. Caja (vendedor o admin)"
+        ],
+        "summary": "Anular venta (solo admin)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "motivo": "Venta de prueba"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      }
+    },
+    "/pedidos-web": {
+      "get": {
+        "tags": [
+          "3. Caja (vendedor o admin)"
+        ],
+        "summary": "Bandeja de pedidos web",
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "PENDIENTE"
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      }
+    },
+    "/pedidos-web/{id}": {
+      "get": {
+        "tags": [
+          "3. Caja (vendedor o admin)"
+        ],
+        "summary": "Detalle del pedido",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "404": {
+            "description": "No encontrado"
+          }
+        }
+      }
+    },
+    "/pedidos-web/{id}/convertir": {
+      "post": {
+        "tags": [
+          "3. Caja (vendedor o admin)"
+        ],
+        "summary": "Convertir en venta",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "metodoPago": "YAPE_PLIN"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      }
+    },
+    "/pedidos-web/{id}/cancelar": {
+      "patch": {
+        "tags": [
+          "3. Caja (vendedor o admin)"
+        ],
+        "summary": "Cancelar pedido",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "motivo": "El cliente no vino"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      }
+    },
+    "/mi-cuenta/perfil": {
+      "get": {
+        "tags": [
+          "4. Mi cuenta (comprador)"
+        ],
+        "summary": "Mi perfil",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      }
+    },
+    "/mi-cuenta/datos-pedido": {
+      "put": {
+        "tags": [
+          "4. Mi cuenta (comprador)"
+        ],
+        "summary": "DNI y teléfono para el primer pedido",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "dni": "45678913",
+                "telefono": "951234568"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      }
+    },
+    "/mi-cuenta/pedidos": {
+      "get": {
+        "tags": [
+          "4. Mi cuenta (comprador)"
+        ],
+        "summary": "Mis pedidos",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "4. Mi cuenta (comprador)"
+        ],
+        "summary": "Crear pedido",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "items": [
+                  {
+                    "idProducto": 10,
+                    "cantidad": 1
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          },
+          "429": {
+            "description": "Demasiados intentos"
+          }
+        }
+      }
+    },
+    "/mi-cuenta/pedidos/{id}": {
+      "get": {
+        "tags": [
+          "4. Mi cuenta (comprador)"
+        ],
+        "summary": "Un pedido mío (ajeno = 404)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "404": {
+            "description": "No encontrado"
+          }
+        }
+      }
+    },
+    "/mi-cuenta/pedidos/{id}/cancelar": {
+      "patch": {
+        "tags": [
+          "4. Mi cuenta (comprador)"
+        ],
+        "summary": "Cancelar mi pedido",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      }
+    },
+    "/mi-cuenta/reparaciones": {
+      "get": {
+        "tags": [
+          "4. Mi cuenta (comprador)"
+        ],
+        "summary": "Mis reparaciones",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      }
+    },
+    "/tipos-servicio": {
+      "get": {
+        "tags": [
+          "5. Taller"
+        ],
+        "summary": "Servicios y precios",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      }
+    },
+    "/tecnicos": {
+      "get": {
+        "tags": [
+          "5. Taller"
+        ],
+        "summary": "Técnicos activos",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      }
+    },
+    "/clientes/{id}/equipos": {
+      "get": {
+        "tags": [
+          "5. Taller"
+        ],
+        "summary": "Equipos de un cliente",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      }
+    },
+    "/equipos": {
+      "post": {
+        "tags": [
+          "5. Taller"
+        ],
+        "summary": "Registrar equipo",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "idCliente": 2,
+                "plataforma": "PS5",
+                "modelo": "PS5 Slim",
+                "numeroSerie": "PRUEBA-001",
+                "estadoFisico": "Buen estado"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      }
+    },
+    "/ordenes": {
+      "post": {
+        "tags": [
+          "5. Taller"
+        ],
+        "summary": "Recibir un equipo",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "idEquipo": 1,
+                "idTecnico": 4,
+                "falla": "Se calienta",
+                "aceptaRiesgo": false,
+                "garantiaDias": 30,
+                "servicios": [
+                  1
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "5. Taller"
+        ],
+        "summary": "Órdenes (el técnico ve las suyas)",
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      }
+    },
+    "/ordenes/{id}": {
+      "get": {
+        "tags": [
+          "5. Taller"
+        ],
+        "summary": "Detalle de la orden",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "404": {
+            "description": "No encontrado"
+          }
+        }
+      }
+    },
+    "/ordenes/{id}/diagnostico": {
+      "patch": {
+        "tags": [
+          "5. Taller"
+        ],
+        "summary": "Diagnóstico",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "diagnostico": "Ventilador con polvo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      }
+    },
+    "/ordenes/{id}/servicios/{idTipo}/precio": {
+      "patch": {
+        "tags": [
+          "5. Taller"
+        ],
+        "summary": "Ajustar precio",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          },
+          {
+            "name": "idTipo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "precio": 90
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      }
+    },
+    "/ordenes/{id}/estado": {
+      "patch": {
+        "tags": [
+          "5. Taller"
+        ],
+        "summary": "Cambiar estado",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "estado": "EN_PROCESO",
+                "metodoPago": null
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      }
+    },
+    "/admin/usuarios": {
+      "get": {
+        "tags": [
+          "6. Administrador"
+        ],
+        "summary": "Usuarios",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "6. Administrador"
+        ],
+        "summary": "Crear trabajador",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "usuario": "vendedor3",
+                "clave": "ESCRIBA_UNA_CLAVE",
+                "nombre": "Nuevo Vendedor",
+                "rol": "VENDEDOR"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      }
+    },
+    "/admin/usuarios/{id}/estado": {
+      "patch": {
+        "tags": [
+          "6. Administrador"
+        ],
+        "summary": "BLOQUEAR, DESBLOQUEAR, DESACTIVAR o ACTIVAR",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "accion": "DESBLOQUEAR"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      }
+    },
+    "/admin/productos": {
+      "get": {
+        "tags": [
+          "6. Administrador"
+        ],
+        "summary": "Productos con costo y margen",
+        "parameters": [
+          {
+            "name": "busqueda",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "6. Administrador"
+        ],
+        "summary": "Producto nuevo",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "codigo": "ACC900",
+                "nombre": "Base de carga de prueba",
+                "categoria": "ACCESORIO",
+                "plataforma": "PS5",
+                "condicion": "NUEVO",
+                "formato": "FISICO",
+                "precioCompra": 60,
+                "precioVenta": 99,
+                "precioOferta": null,
+                "stockMinimo": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      }
+    },
+    "/admin/productos/{id}": {
+      "put": {
+        "tags": [
+          "6. Administrador"
+        ],
+        "summary": "Editar producto",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "codigo": "ACC900",
+                "nombre": "Base de carga de prueba",
+                "categoria": "ACCESORIO",
+                "plataforma": "PS5",
+                "condicion": "NUEVO",
+                "formato": "FISICO",
+                "precioCompra": 60,
+                "precioVenta": 99,
+                "precioOferta": null,
+                "stockMinimo": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      }
+    },
+    "/admin/productos/{id}/estado": {
+      "patch": {
+        "tags": [
+          "6. Administrador"
+        ],
+        "summary": "Activar o desactivar",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "activo": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      }
+    },
+    "/admin/proveedores": {
+      "get": {
+        "tags": [
+          "6. Administrador"
+        ],
+        "summary": "Proveedores",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "6. Administrador"
+        ],
+        "summary": "Proveedor nuevo",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "ruc": "20999999991",
+                "razonSocial": "Proveedor de prueba SAC",
+                "telefono": "951000000",
+                "correo": "ventas@example.com",
+                "activo": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      }
+    },
+    "/admin/proveedores/{id}": {
+      "put": {
+        "tags": [
+          "6. Administrador"
+        ],
+        "summary": "Editar proveedor",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "ruc": "20999999991",
+                "razonSocial": "Proveedor de prueba SAC",
+                "telefono": "951000000",
+                "correo": "ventas@example.com",
+                "activo": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      }
+    },
+    "/admin/entradas": {
+      "get": {
+        "tags": [
+          "6. Administrador"
+        ],
+        "summary": "Ingresos de mercadería",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "6. Administrador"
+        ],
+        "summary": "Registrar ingreso",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "idProducto": 24,
+                "idProveedor": 1,
+                "cantidad": 5,
+                "costoUnitario": 200,
+                "observacion": "Reposición"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      }
+    },
+    "/admin/reportes/{nombre}": {
+      "get": {
+        "tags": [
+          "6. Administrador"
+        ],
+        "summary": "ventas-diarias, top-productos, productos-sin-ventas, ingresos-servicio, margen-ganancia, stock-bajo, ordenes-pendientes, clientes-todas-categorias, tecnicos-todos-servicios",
+        "parameters": [
+          {
+            "name": "nombre",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "top-productos"
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "404": {
+            "description": "No encontrado"
+          }
+        }
+      }
+    },
+    "/admin/auditoria": {
+      "get": {
+        "tags": [
+          "6. Administrador"
+        ],
+        "summary": "Quién cambió qué",
+        "parameters": [
+          {
+            "name": "tabla",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "desde",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      }
+    }
+  }
+}

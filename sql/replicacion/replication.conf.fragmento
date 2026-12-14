@@ -1,0 +1,15 @@
+# Herpriment Store: pegar al final de replication.conf (rutas completas, sin alias).
+
+# Base principal: escribe el diario y lo archiva cada 10 segundos.
+database = D:\FirebirdData\herpriment\HERPRIMENT_STORE.FDB
+{
+    journal_directory = D:\FirebirdData\herpriment\diario
+    journal_archive_directory = D:\FirebirdData\herpriment\diario_archivado
+    journal_archive_timeout = 10
+}
+
+# Replica: lee los archivos del diario y aplica los cambios.
+database = D:\FirebirdData\herpriment\HERPRIMENT_REPLICA.FDB
+{
+    journal_source_directory = D:\FirebirdData\herpriment\diario_archivado
+}

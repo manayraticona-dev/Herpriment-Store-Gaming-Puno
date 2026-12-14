@@ -1,0 +1,8 @@
+{
+  "portada": [
+    { "titulo": "Sube de nivel a orillas del Titicaca", "texto": "Consolas, juegos y mandos en Puno. Pide por la web y recoge en tienda.", "boton": "Ver catálogo", "ruta": "/catalogo", "escena": "dia", "traje": "audifonos", "pose": "saluda" },
+    { "titulo": "Precios que sí bajan", "texto": "Revisa las ofertas de hoy, con el precio anterior a la vista.", "boton": "Ver ofertas", "ruta": "/catalogo?ofertas=true", "escena": "tarde", "traje": "estrellas", "pose": "celebra" },
+    { "titulo": "Tu consola tiene arreglo", "texto": "Mantenimiento, reparación y flasheo con seguimiento y garantía.", "boton": "Ver servicio técnico", "ruta": "/servicio-tecnico", "escena": "noche", "traje": "audifonos", "pose": "herramienta" }
+  ],
+  "tecnico": { "titulo": "¿Tu consola o mando falla?", "texto": "La revisamos, te avisamos el diagnóstico y sigues el avance desde tu cuenta.", "riesgo": "Aviso: el flasheo o la liberación puede anular la garantía del fabricante y conlleva riesgo de daño." }
+}

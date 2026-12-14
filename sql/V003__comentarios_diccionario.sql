@@ -1,0 +1,188 @@
+-- Herpriment Store - V003: diccionario de datos
+
+-- ==================== SCHEMA_VERSION ====================
+COMMENT ON TABLE SCHEMA_VERSION IS 'Scripts de migracion ya aplicados a la base';
+COMMENT ON COLUMN SCHEMA_VERSION.VERSION IS 'Numero del script, por ejemplo V001';
+COMMENT ON COLUMN SCHEMA_VERSION.DESCRIPCION IS 'Que hizo el script';
+COMMENT ON COLUMN SCHEMA_VERSION.FECHA_APLICADA IS 'Cuando se aplico';
+COMMENT ON COLUMN SCHEMA_VERSION.APLICADO_POR IS 'Usuario de Firebird que lo aplico';
+
+-- ==================== USUARIO ====================
+COMMENT ON TABLE USUARIO IS 'Cuentas para entrar al sistema, de todos los roles';
+COMMENT ON COLUMN USUARIO.ID_USUARIO IS 'Identificador automatico';
+COMMENT ON COLUMN USUARIO.NOMBRE_USUARIO IS 'Nombre para iniciar sesion, en minusculas';
+COMMENT ON COLUMN USUARIO.HASH_CLAVE IS 'Huella scrypt de la contrasena, nunca la contrasena';
+COMMENT ON COLUMN USUARIO.ROL IS 'ADMIN, VENDEDOR, TECNICO o CLIENTE';
+COMMENT ON COLUMN USUARIO.NOMBRE_COMPLETO IS 'Nombre del trabajador; NULL si es CLIENTE';
+COMMENT ON COLUMN USUARIO.SECRETO_TOTP IS 'Secreto del segundo factor; solo para ADMIN';
+COMMENT ON COLUMN USUARIO.INTENTOS_FALLIDOS IS 'Contrasenas equivocadas seguidas';
+COMMENT ON COLUMN USUARIO.BLOQUEADO_HASTA IS 'Fin del bloqueo; NULL si no esta bloqueado';
+COMMENT ON COLUMN USUARIO.ACTIVO IS 'FALSE si la cuenta esta desactivada';
+COMMENT ON COLUMN USUARIO.FECHA_CREACION IS 'Cuando se creo la cuenta';
+
+-- ==================== CLIENTE ====================
+COMMENT ON TABLE CLIENTE IS 'Compradores de mostrador y de la web';
+COMMENT ON COLUMN CLIENTE.ID_CLIENTE IS 'Identificador automatico';
+COMMENT ON COLUMN CLIENTE.ID_USUARIO IS 'Cuenta web; NULL si solo compra en mostrador';
+COMMENT ON COLUMN CLIENTE.DNI IS 'DNI de 8 digitos; el cliente web lo completa al hacer su primer pedido';
+COMMENT ON COLUMN CLIENTE.NOMBRES IS 'Nombres';
+COMMENT ON COLUMN CLIENTE.APELLIDOS IS 'Apellidos';
+COMMENT ON COLUMN CLIENTE.TELEFONO IS 'Celular, opcional';
+COMMENT ON COLUMN CLIENTE.EMAIL IS 'Correo en minusculas, opcional';
+COMMENT ON COLUMN CLIENTE.FECHA_REGISTRO IS 'Cuando se registro';
+
+-- ==================== PROVEEDOR ====================
+COMMENT ON TABLE PROVEEDOR IS 'Empresas que venden mercaderia a la tienda';
+COMMENT ON COLUMN PROVEEDOR.ID_PROVEEDOR IS 'Identificador automatico';
+COMMENT ON COLUMN PROVEEDOR.RUC IS 'RUC de 11 digitos';
+COMMENT ON COLUMN PROVEEDOR.RAZON_SOCIAL IS 'Nombre legal';
+COMMENT ON COLUMN PROVEEDOR.TELEFONO IS 'Celular, opcional';
+COMMENT ON COLUMN PROVEEDOR.EMAIL IS 'Correo, opcional';
+COMMENT ON COLUMN PROVEEDOR.ACTIVO IS 'FALSE si ya no se le compra';
+
+-- ==================== PRODUCTO ====================
+COMMENT ON TABLE PRODUCTO IS 'Consolas, videojuegos, mandos y accesorios';
+COMMENT ON COLUMN PRODUCTO.ID_PRODUCTO IS 'Identificador automatico';
+COMMENT ON COLUMN PRODUCTO.CODIGO IS 'Codigo legible, por ejemplo CON001';
+COMMENT ON COLUMN PRODUCTO.NOMBRE IS 'Nombre del producto';
+COMMENT ON COLUMN PRODUCTO.DESCRIPCION IS 'Detalle, opcional';
+COMMENT ON COLUMN PRODUCTO.CATEGORIA IS 'CONSOLA, VIDEOJUEGO, MANDO o ACCESORIO';
+COMMENT ON COLUMN PRODUCTO.PLATAFORMA IS 'Plataforma: PS5, SWITCH, PC, etc.';
+COMMENT ON COLUMN PRODUCTO.CONDICION IS 'NUEVO o USADO';
+COMMENT ON COLUMN PRODUCTO.FORMATO IS 'FISICO o DIGITAL (codigo prepagado)';
+COMMENT ON COLUMN PRODUCTO.PRECIO_COMPRA IS 'Ultimo costo pagado; oculto a vendedores y publico';
+COMMENT ON COLUMN PRODUCTO.PRECIO_VENTA IS 'Precio de lista, con IGV incluido';
+COMMENT ON COLUMN PRODUCTO.PRECIO_OFERTA IS 'Precio rebajado; NULL si no esta en oferta';
+COMMENT ON COLUMN PRODUCTO.STOCK IS 'Unidades disponibles';
+COMMENT ON COLUMN PRODUCTO.STOCK_MINIMO IS 'Nivel que avisa que hay que reponer';
+COMMENT ON COLUMN PRODUCTO.ACTIVO IS 'FALSE si ya no se vende';
+COMMENT ON COLUMN PRODUCTO.FECHA_REGISTRO IS 'Cuando se registro';
+
+-- ==================== ENTRADA_INVENTARIO ====================
+COMMENT ON TABLE ENTRADA_INVENTARIO IS 'Compras: cada producto que ingresa a la tienda';
+COMMENT ON COLUMN ENTRADA_INVENTARIO.ID_ENTRADA IS 'Identificador automatico';
+COMMENT ON COLUMN ENTRADA_INVENTARIO.ID_PRODUCTO IS 'Producto que ingreso';
+COMMENT ON COLUMN ENTRADA_INVENTARIO.ID_PROVEEDOR IS 'A quien se le compro';
+COMMENT ON COLUMN ENTRADA_INVENTARIO.ID_USUARIO IS 'Quien registro la entrada';
+COMMENT ON COLUMN ENTRADA_INVENTARIO.CANTIDAD IS 'Unidades recibidas';
+COMMENT ON COLUMN ENTRADA_INVENTARIO.COSTO_UNITARIO IS 'Costo por unidad';
+COMMENT ON COLUMN ENTRADA_INVENTARIO.FECHA IS 'Cuando ingreso';
+COMMENT ON COLUMN ENTRADA_INVENTARIO.OBSERVACION IS 'Nota opcional';
+
+-- ==================== VENTA ====================
+COMMENT ON TABLE VENTA IS 'Cabecera de las boletas';
+COMMENT ON COLUMN VENTA.ID_VENTA IS 'Identificador automatico';
+COMMENT ON COLUMN VENTA.NUMERO_BOLETA IS 'Numero visible, por ejemplo B001-00000001';
+COMMENT ON COLUMN VENTA.ID_CLIENTE IS 'Quien compro';
+COMMENT ON COLUMN VENTA.ID_USUARIO IS 'Vendedor';
+COMMENT ON COLUMN VENTA.FECHA IS 'Fecha y hora de la venta';
+COMMENT ON COLUMN VENTA.METODO_PAGO IS 'EFECTIVO, TARJETA, YAPE_PLIN o TRANSFERENCIA';
+COMMENT ON COLUMN VENTA.ESTADO IS 'EMITIDA o ANULADA';
+COMMENT ON COLUMN VENTA.FECHA_ANULACION IS 'Solo si esta anulada';
+COMMENT ON COLUMN VENTA.MOTIVO_ANULACION IS 'Solo si esta anulada';
+COMMENT ON COLUMN VENTA.ID_USUARIO_ANULA IS 'Quien anulo; solo si esta anulada';
+
+-- ==================== VENTA_PRODUCTO ====================
+COMMENT ON TABLE VENTA_PRODUCTO IS 'Productos incluidos en cada boleta';
+COMMENT ON COLUMN VENTA_PRODUCTO.ID_VENTA IS 'Boleta';
+COMMENT ON COLUMN VENTA_PRODUCTO.ID_PRODUCTO IS 'Producto vendido';
+COMMENT ON COLUMN VENTA_PRODUCTO.CANTIDAD IS 'Unidades';
+COMMENT ON COLUMN VENTA_PRODUCTO.PRECIO_UNITARIO IS 'Precio del momento de la venta';
+COMMENT ON COLUMN VENTA_PRODUCTO.DESCUENTO IS 'Rebaja por unidad';
+COMMENT ON COLUMN VENTA_PRODUCTO.SUBTOTAL IS 'Calculado: cantidad por (precio menos descuento)';
+
+-- ==================== PEDIDO_WEB ====================
+COMMENT ON TABLE PEDIDO_WEB IS 'Pedidos hechos por internet, se pagan en tienda';
+COMMENT ON COLUMN PEDIDO_WEB.ID_PEDIDO IS 'Identificador automatico';
+COMMENT ON COLUMN PEDIDO_WEB.ID_CLIENTE IS 'Quien pidio';
+COMMENT ON COLUMN PEDIDO_WEB.FECHA IS 'Cuando se pidio';
+COMMENT ON COLUMN PEDIDO_WEB.ESTADO IS 'PENDIENTE, CONVERTIDO o CANCELADO';
+COMMENT ON COLUMN PEDIDO_WEB.ID_VENTA IS 'Venta generada; solo si fue CONVERTIDO';
+COMMENT ON COLUMN PEDIDO_WEB.ID_USUARIO_CIERRA IS 'Quien lo convirtio o cancelo';
+COMMENT ON COLUMN PEDIDO_WEB.FECHA_CIERRE IS 'Cuando se convirtio o cancelo';
+COMMENT ON COLUMN PEDIDO_WEB.MOTIVO_CANCELACION IS 'Obligatorio si fue CANCELADO';
+
+-- ==================== PEDIDO_WEB_PRODUCTO ====================
+COMMENT ON TABLE PEDIDO_WEB_PRODUCTO IS 'Productos incluidos en cada pedido web';
+COMMENT ON COLUMN PEDIDO_WEB_PRODUCTO.ID_PEDIDO IS 'Pedido';
+COMMENT ON COLUMN PEDIDO_WEB_PRODUCTO.ID_PRODUCTO IS 'Producto pedido';
+COMMENT ON COLUMN PEDIDO_WEB_PRODUCTO.CANTIDAD IS 'Unidades, maximo 5';
+COMMENT ON COLUMN PEDIDO_WEB_PRODUCTO.PRECIO_UNITARIO IS 'Precio que vio el cliente';
+COMMENT ON COLUMN PEDIDO_WEB_PRODUCTO.SUBTOTAL IS 'Calculado: cantidad por precio';
+
+-- ==================== TIPO_SERVICIO ====================
+COMMENT ON TABLE TIPO_SERVICIO IS 'Catalogo de servicios del taller';
+COMMENT ON COLUMN TIPO_SERVICIO.ID_TIPO_SERVICIO IS 'Identificador automatico';
+COMMENT ON COLUMN TIPO_SERVICIO.NOMBRE IS 'Nombre del servicio';
+COMMENT ON COLUMN TIPO_SERVICIO.DESCRIPCION IS 'Detalle, opcional';
+COMMENT ON COLUMN TIPO_SERVICIO.PRECIO_BASE IS 'Precio inicial';
+COMMENT ON COLUMN TIPO_SERVICIO.REQUIERE_ACEPTACION_RIESGO IS 'TRUE si el cliente debe aceptar el riesgo';
+COMMENT ON COLUMN TIPO_SERVICIO.ACTIVO IS 'FALSE si ya no se ofrece';
+
+-- ==================== EQUIPO ====================
+COMMENT ON TABLE EQUIPO IS 'Aparatos que los clientes llevan al taller';
+COMMENT ON COLUMN EQUIPO.ID_EQUIPO IS 'Identificador automatico';
+COMMENT ON COLUMN EQUIPO.ID_CLIENTE IS 'Propietario';
+COMMENT ON COLUMN EQUIPO.PLATAFORMA IS 'Plataforma del aparato';
+COMMENT ON COLUMN EQUIPO.MODELO IS 'Modelo';
+COMMENT ON COLUMN EQUIPO.NUMERO_SERIE IS 'Numero de serie, no se repite';
+COMMENT ON COLUMN EQUIPO.ESTADO_FISICO IS 'Rayones o golpes al recibirlo, opcional';
+COMMENT ON COLUMN EQUIPO.FECHA_REGISTRO IS 'Cuando se registro';
+
+-- ==================== ORDEN_SERVICIO ====================
+COMMENT ON TABLE ORDEN_SERVICIO IS 'Trabajos del taller sobre un equipo';
+COMMENT ON COLUMN ORDEN_SERVICIO.ID_ORDEN IS 'Identificador automatico';
+COMMENT ON COLUMN ORDEN_SERVICIO.ID_EQUIPO IS 'Equipo atendido';
+COMMENT ON COLUMN ORDEN_SERVICIO.ID_TECNICO IS 'Tecnico asignado';
+COMMENT ON COLUMN ORDEN_SERVICIO.ID_USUARIO_RECIBE IS 'Quien recibio el equipo';
+COMMENT ON COLUMN ORDEN_SERVICIO.FALLA_REPORTADA IS 'Lo que cuenta el cliente';
+COMMENT ON COLUMN ORDEN_SERVICIO.DIAGNOSTICO IS 'Lo que encontro el tecnico; NULL al inicio';
+COMMENT ON COLUMN ORDEN_SERVICIO.ESTADO IS 'Etapa de la orden';
+COMMENT ON COLUMN ORDEN_SERVICIO.ACEPTA_RIESGO IS 'El cliente acepto el riesgo de flasheo o liberacion';
+COMMENT ON COLUMN ORDEN_SERVICIO.GARANTIA_DIAS IS 'Dias de garantia, de 0 a 180';
+COMMENT ON COLUMN ORDEN_SERVICIO.METODO_PAGO IS 'Se llena al entregar';
+COMMENT ON COLUMN ORDEN_SERVICIO.FECHA_RECEPCION IS 'Cuando ingreso el equipo';
+COMMENT ON COLUMN ORDEN_SERVICIO.FECHA_ENTREGA IS 'Cuando se entrego; NULL si sigue en la tienda';
+
+-- ==================== ORDEN_SERVICIO_TIPO_SERVICIO ====================
+COMMENT ON TABLE ORDEN_SERVICIO_TIPO_SERVICIO IS 'Servicios incluidos en cada orden';
+COMMENT ON COLUMN ORDEN_SERVICIO_TIPO_SERVICIO.ID_ORDEN IS 'Orden';
+COMMENT ON COLUMN ORDEN_SERVICIO_TIPO_SERVICIO.ID_TIPO_SERVICIO IS 'Servicio realizado';
+COMMENT ON COLUMN ORDEN_SERVICIO_TIPO_SERVICIO.PRECIO_COBRADO IS 'Precio final del servicio';
+COMMENT ON COLUMN ORDEN_SERVICIO_TIPO_SERVICIO.OBSERVACION IS 'Nota opcional';
+
+-- ==================== AUDITORIA ====================
+COMMENT ON TABLE AUDITORIA IS 'Registro de cambios importantes';
+COMMENT ON COLUMN AUDITORIA.ID_AUDITORIA IS 'Identificador automatico';
+COMMENT ON COLUMN AUDITORIA.TABLA_AFECTADA IS 'Tabla que cambio';
+COMMENT ON COLUMN AUDITORIA.OPERACION IS 'INSERT, UPDATE o DELETE';
+COMMENT ON COLUMN AUDITORIA.ID_REGISTRO IS 'Llave de la fila que cambio';
+COMMENT ON COLUMN AUDITORIA.VALOR_ANTERIOR IS 'Como estaba antes';
+COMMENT ON COLUMN AUDITORIA.VALOR_NUEVO IS 'Como quedo';
+COMMENT ON COLUMN AUDITORIA.ID_USUARIO_APP IS 'Usuario de la pagina; NULL si se cambio fuera de ella';
+COMMENT ON COLUMN AUDITORIA.IP_ORIGEN IS 'IP del navegador';
+COMMENT ON COLUMN AUDITORIA.IP_CONEXION IS 'IP desde la que se conecto a Firebird';
+COMMENT ON COLUMN AUDITORIA.USUARIO_BD IS 'Usuario de Firebird que hizo el cambio';
+COMMENT ON COLUMN AUDITORIA.FECHA IS 'Cuando ocurrio';
+
+-- ==================== AUDITORIA_HISTORICO ====================
+COMMENT ON TABLE AUDITORIA_HISTORICO IS 'Registros de auditoria antiguos, archivados';
+COMMENT ON COLUMN AUDITORIA_HISTORICO.ID_AUDITORIA IS 'El mismo ID que tenia en AUDITORIA';
+COMMENT ON COLUMN AUDITORIA_HISTORICO.TABLA_AFECTADA IS 'Tabla que cambio';
+COMMENT ON COLUMN AUDITORIA_HISTORICO.OPERACION IS 'INSERT, UPDATE o DELETE';
+COMMENT ON COLUMN AUDITORIA_HISTORICO.ID_REGISTRO IS 'Llave de la fila que cambio';
+COMMENT ON COLUMN AUDITORIA_HISTORICO.VALOR_ANTERIOR IS 'Como estaba antes';
+COMMENT ON COLUMN AUDITORIA_HISTORICO.VALOR_NUEVO IS 'Como quedo';
+COMMENT ON COLUMN AUDITORIA_HISTORICO.ID_USUARIO_APP IS 'Usuario de la pagina';
+COMMENT ON COLUMN AUDITORIA_HISTORICO.IP_ORIGEN IS 'IP del navegador';
+COMMENT ON COLUMN AUDITORIA_HISTORICO.IP_CONEXION IS 'IP desde la que se conecto a Firebird';
+COMMENT ON COLUMN AUDITORIA_HISTORICO.USUARIO_BD IS 'Usuario de Firebird que hizo el cambio';
+COMMENT ON COLUMN AUDITORIA_HISTORICO.FECHA IS 'Cuando ocurrio';
+
+-- ============================================
+-- ANOTAR ESTA VERSION Y CONFIRMAR
+-- ============================================
+INSERT INTO SCHEMA_VERSION (VERSION, DESCRIPCION)
+VALUES ('V003', 'Diccionario de datos dentro de la base');
+
+COMMIT;

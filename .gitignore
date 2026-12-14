@@ -1,0 +1,24 @@
+# Secretos (nunca se suben)
+.env
+sql/V000__usuarios_servidor.sql
+
+# Dependencias, compilados y logs
+node_modules/
+dist/
+coverage/
+logs/
+
+# Bases de datos y backups
+*.fdb
+*.fbk
+*.nbk
+*.enc
+
+# Apuntes de clase: traen contraseñas escritas y no son parte del proyecto
+referencias-clase/
+Comandos SQL.txt
+
+#Cosas de Claude
+
+CLAUDE.md
+PLAN_MAESTRO.md

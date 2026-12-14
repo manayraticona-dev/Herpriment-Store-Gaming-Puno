@@ -1,0 +1,93 @@
+// QUÉ HACE: reglas del taller: riesgo aceptado, cambios de estado y "solo mis órdenes".
+// POR QUÉ ASÍ: el técnico no puede ver órdenes ajenas (SEC-02).
+// CÓMO EXPLICARLO: "la tabla de pasos permitidos está aquí y otra vez en el procedimiento".
+const { ErrorApi, texto, entero, decimal, opcion, esId, pagina, LISTAS } = require('../validar');
+
+// De qué estado a cuál, y quién puede
+const TRANSICIONES = {
+  'RECIBIDO>DIAGNOSTICADO': ['TECNICO', 'ADMIN'],
+  'DIAGNOSTICADO>EN_PROCESO': ['TECNICO', 'VENDEDOR', 'ADMIN'],
+  'RECIBIDO>CANCELADO': ['TECNICO', 'VENDEDOR', 'ADMIN'],
+  'DIAGNOSTICADO>CANCELADO': ['TECNICO', 'VENDEDOR', 'ADMIN'],
+  'EN_PROCESO>LISTO': ['TECNICO', 'ADMIN'],
+  'LISTO>ENTREGADO': ['VENDEDOR', 'ADMIN'],
+};
+
+module.exports = function crearServicioTaller(repo = require('../repositories/taller')) {
+  // sesion = { id, rol } del usuario que entró
+  async function orden(sesion, id) {
+    const idOrden = esId(id);
+    const datos = await repo.orden(idOrden);
+    const ajena = sesion.rol === 'TECNICO' && datos?.id_tecnico !== sesion.id;
+    if (!datos || ajena) throw new ErrorApi(404, 'Orden no encontrada');
+    return { ...datos, servicios: await repo.serviciosDeOrden(idOrden) };
+  }
+
+  function ordenes(sesion, query) {
+    const estado = opcion(query.estado, 'estado', LISTAS.estadosOrden, { opcional: true });
+    return repo.ordenes(estado, sesion.rol === 'TECNICO' ? sesion.id : null, pagina(query));
+  }
+
+  function guardarEquipo(quien, cuerpo) {
+    return repo.guardarEquipo(quien, {
+      idEquipo: cuerpo.idEquipo ? esId(cuerpo.idEquipo, 'idEquipo') : null,
+      idCliente: esId(cuerpo.idCliente, 'idCliente'),
+      plataforma: opcion(cuerpo.plataforma, 'plataforma', LISTAS.plataformas.filter((p) => p !== 'MULTI')),
+      modelo: texto(cuerpo.modelo, 'el modelo', { max: 60 }),
+      numeroSerie: texto(cuerpo.numeroSerie, 'el número de serie', { max: 30 }),
+      estadoFisico: texto(cuerpo.estadoFisico, 'el estado físico', { max: 200, opcional: true }),
+    });
+  }
+
+  async function crearOrden(quien, cuerpo) {
+    const lista = Array.isArray(cuerpo.servicios) ? cuerpo.servicios : [];
+    const servicios = [...new Set(lista.map((s) => esId(s, 'el servicio')))];
+    if (!servicios.length) throw new ErrorApi(400, 'Elija al menos un servicio');
+    const aceptaRiesgo = cuerpo.aceptaRiesgo === true;
+    const tipos = await repo.tiposServicio();
+    if (!aceptaRiesgo && tipos.some((t) => servicios.includes(t.id_tipo_servicio) && t.requiere_aceptacion_riesgo)) {
+      throw new ErrorApi(409, 'El cliente debe aceptar el riesgo de este servicio');
+    }
+    const idOrden = await repo.crearOrden(quien, {
+      idEquipo: esId(cuerpo.idEquipo, 'idEquipo'),
+      idTecnico: esId(cuerpo.idTecnico, 'idTecnico'),
+      falla: texto(cuerpo.falla, 'la falla', { max: 300 }),
+      aceptaRiesgo,
+      garantiaDias: entero(cuerpo.garantiaDias ?? 30, 'garantiaDias', { min: 0, max: 180 }),
+      servicios,
+    });
+    return { id_orden: idOrden };
+  }
+
+  async function diagnosticar(quien, sesion, id, cuerpo) {
+    const diagnostico = texto(cuerpo.diagnostico, 'el diagnóstico', { max: 500 });
+    const actual = await orden(sesion, id);
+    await repo.diagnosticar(quien, actual.id_orden, diagnostico);
+    return orden(sesion, actual.id_orden);
+  }
+
+  async function ajustarPrecio(quien, sesion, id, idTipo, cuerpo) {
+    const precio = decimal(cuerpo.precio, 'el precio', { min: 0.01 });
+    const actual = await orden(sesion, id);
+    await repo.ajustarPrecio(quien, actual.id_orden, esId(idTipo), precio);
+    return orden(sesion, actual.id_orden);
+  }
+
+  async function cambiarEstado(quien, sesion, id, cuerpo) {
+    const nuevo = opcion(cuerpo.estado, 'estado', LISTAS.estadosOrden);
+    const metodoPago = opcion(cuerpo.metodoPago, 'metodoPago', LISTAS.pagos, { opcional: nuevo !== 'ENTREGADO' });
+    const actual = await orden(sesion, id);
+    const roles = TRANSICIONES[`${actual.estado.trim()}>${nuevo}`];
+    if (!roles) throw new ErrorApi(409, `No se puede pasar de ${actual.estado} a ${nuevo}`);
+    if (!roles.includes(sesion.rol)) throw new ErrorApi(403, 'Su rol no puede hacer este cambio');
+    await repo.cambiarEstado(quien, actual.id_orden, nuevo, metodoPago);
+    return orden(sesion, actual.id_orden);
+  }
+
+  return {
+    tiposServicio: () => repo.tiposServicio(),
+    tecnicos: () => repo.tecnicos(),
+    equiposDeCliente: (id) => repo.equiposDeCliente(esId(id)),
+    ordenes, orden, guardarEquipo, crearOrden, diagnosticar, ajustarPrecio, cambiarEstado,
+  };
+};

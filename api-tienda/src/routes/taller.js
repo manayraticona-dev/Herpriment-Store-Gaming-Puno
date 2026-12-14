@@ -1,0 +1,26 @@
+// QUÉ HACE: rutas del taller (vendedor, técnico y administrador).
+const router = require('express').Router();
+const { requiereRol, quien } = require('../middlewares/auth');
+const servicio = require('../services/taller')();
+
+const equipo = requiereRol('VENDEDOR', 'TECNICO', 'ADMIN');
+const sesion = (req) => req.session.usuario;
+
+router.get('/tipos-servicio', equipo, async (req, res) => res.json(await servicio.tiposServicio()));
+router.get('/tecnicos', equipo, async (req, res) => res.json(await servicio.tecnicos()));
+router.get('/clientes/:id/equipos', equipo, async (req, res) => res.json(await servicio.equiposDeCliente(req.params.id)));
+router.post('/equipos', equipo, async (req, res) => res.status(201).json(await servicio.guardarEquipo(quien(req), req.body ?? {})));
+router.post('/ordenes', equipo, async (req, res) => res.status(201).json(await servicio.crearOrden(quien(req), req.body ?? {})));
+router.get('/ordenes', equipo, async (req, res) => res.json(await servicio.ordenes(sesion(req), req.query)));
+router.get('/ordenes/:id', equipo, async (req, res) => res.json(await servicio.orden(sesion(req), req.params.id)));
+router.patch('/ordenes/:id/diagnostico', equipo, async (req, res) => {
+  res.json(await servicio.diagnosticar(quien(req), sesion(req), req.params.id, req.body ?? {}));
+});
+router.patch('/ordenes/:id/servicios/:idTipo/precio', equipo, async (req, res) => {
+  res.json(await servicio.ajustarPrecio(quien(req), sesion(req), req.params.id, req.params.idTipo, req.body ?? {}));
+});
+router.patch('/ordenes/:id/estado', equipo, async (req, res) => {
+  res.json(await servicio.cambiarEstado(quien(req), sesion(req), req.params.id, req.body ?? {}));
+});
+
+module.exports = router;

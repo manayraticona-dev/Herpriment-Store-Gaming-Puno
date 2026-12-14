@@ -1,0 +1,16 @@
+# QUÉ HACE: cada semana GitHub propone actualizar librerías y acciones con fallos conocidos (CVE).
+# CÓMO EXPLICARLO: "Dependabot me avisa; yo reviso y decido si acepto el cambio".
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /api-tienda
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /frontend-tienda
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
