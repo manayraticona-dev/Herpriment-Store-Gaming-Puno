@@ -25,4 +25,4 @@ En una **copia desechable** de la base (creada con `V001`…`V009` y `datos_masi
 - [ ] `f9_diccionario.png`: salida de `sql/diccionario.sql`.
 - [ ] `f9_division.png`: consultas 10 y 11.
 - [ ] `f9_maximo.png`: consulta 12.
-- [ ] `f9_lighthouse.png`: prueba X-02 (esta sí la pide el plan).
+- Lighthouse (`Lighthouse.png`): `/catalogo` en modo celular, rendimiento 80 (la meta del plan era 90), accesibilidad 96, buenas prácticas 100, SEO 83.

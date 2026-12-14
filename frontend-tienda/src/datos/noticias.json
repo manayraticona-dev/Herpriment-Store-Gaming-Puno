@@ -1,5 +1,5 @@
 [
-  { "titulo": "GTA VI: la fecha más esperada", "texto": "Rockstar anunció su salida para PS5 y Xbox Series el 19 de noviembre de 2026. Pregunta en tienda por disponibilidad.", "plataforma": "PS5", "fecha": "Noviembre 2026", "etiqueta": "Lanzamiento", "verificar": true },
+  { "titulo": "GTA VI ya está disponible", "texto": "Rockstar lo lanzó el 19 de noviembre de 2026 para PS5 y Xbox Series. Pregunta en tienda por disponibilidad.", "plataforma": "PS5", "fecha": "Noviembre 2026", "etiqueta": "Lanzamiento", "verificar": true },
   { "titulo": "Switch 2 sigue sumando catálogo", "texto": "La nueva consola de Nintendo continúa recibiendo juegos propios y de otras compañías.", "plataforma": "SWITCH_2", "fecha": "2026", "etiqueta": "Consolas", "verificar": true },
   { "titulo": "Valve y su Steam Machine", "texto": "Valve presentó un equipo compacto para jugar tu biblioteca de PC en el televisor.", "plataforma": "PC", "fecha": "2026", "etiqueta": "Hardware", "verificar": true }
 ]

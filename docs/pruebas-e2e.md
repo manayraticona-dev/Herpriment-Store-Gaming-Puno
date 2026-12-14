@@ -38,4 +38,4 @@ Las 20 pasaron en una **copia desechable** de la base, ejecutadas por Claude (as
 | ID | Pasos | Debe pasar | Resultado |
 |---|---|---|---|
 | X-01 | Windows → Accesibilidad → Efectos visuales → apagar "Efectos de animación" y recargar | La web deja de moverse | Pendiente (la regla CSS existe) |
-| X-02 | `npm run build`; arrancar la API, abrir `http://localhost:3000`, F12 → Lighthouse en `/` y `/catalogo` | 90 o más; guardar la captura | Pendiente |
+| X-02 | `npm run build`; arrancar la API, abrir `http://localhost:3000`, F12 → Lighthouse en `/` y `/catalogo` | 90 o más; guardar la captura | `/catalogo` en modo celular: rendimiento 80, accesibilidad 96, buenas prácticas 100 ([captura](evidencias/Lighthouse.png)). No llega a la meta de 90 en rendimiento |
