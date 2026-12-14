@@ -36,4 +36,8 @@ Para cumplirlo se dividieron 7 pantallas en componentes más pequeños.
 
 ## CI en GitHub
 
-Pendiente: después de subir el proyecto, guardar la captura de la pestaña **Actions** en verde como `f8_ci.png` en esta carpeta.
+Ejecución del primer push a `main` (commit `13e85ce`): **verde** en los dos trabajos, `api` y `web`.
+
+Enlace: https://github.com/manayraticona-dev/Herpriment-Store-Gaming-Puno/actions/runs/49251039859
+
+Captura: `f8_ci.png` (en esta carpeta).
