@@ -6,11 +6,11 @@ const { ErrorApi, texto, entero, decimal, opcion, esId, pagina, LISTAS } = requi
 // De qué estado a cuál, y quién puede
 const TRANSICIONES = {
   'RECIBIDO>DIAGNOSTICADO': ['TECNICO', 'ADMIN'],
-  'DIAGNOSTICADO>EN_PROCESO': ['TECNICO', 'VENDEDOR', 'ADMIN'],
-  'RECIBIDO>CANCELADO': ['TECNICO', 'VENDEDOR', 'ADMIN'],
-  'DIAGNOSTICADO>CANCELADO': ['TECNICO', 'VENDEDOR', 'ADMIN'],
+  'DIAGNOSTICADO>EN_PROCESO': ['TECNICO', 'VENDEDOR', 'SUPERVISOR', 'ADMIN'],
+  'RECIBIDO>CANCELADO': ['TECNICO', 'VENDEDOR', 'SUPERVISOR', 'ADMIN'],
+  'DIAGNOSTICADO>CANCELADO': ['TECNICO', 'VENDEDOR', 'SUPERVISOR', 'ADMIN'],
   'EN_PROCESO>LISTO': ['TECNICO', 'ADMIN'],
-  'LISTO>ENTREGADO': ['VENDEDOR', 'ADMIN'],
+  'LISTO>ENTREGADO': ['VENDEDOR', 'SUPERVISOR', 'ADMIN'],
 };
 
 module.exports = function crearServicioTaller(repo = require('../repositories/taller')) {

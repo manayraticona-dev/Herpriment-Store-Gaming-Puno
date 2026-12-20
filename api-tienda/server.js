@@ -70,12 +70,13 @@ app.use('/api/v1/productos', require('./src/routes/productos'));
 app.use('/api/v1/clientes', require('./src/routes/clientes'));
 app.use('/api/v1/ventas', require('./src/routes/ventas'));
 app.use('/api/v1/pedidos-web', require('./src/routes/pedidosWeb'));
+app.use('/api/v1/almacen', require('./src/routes/almacen')); // cada ruta pide su propio rol
+app.use('/api/v1/supervisor', require('./src/routes/supervisor'));
 
 const admin = requiereRol('ADMIN');
 app.use('/api/v1/admin/usuarios', admin, require('./src/routes/adminUsuarios'));
 app.use('/api/v1/admin/productos', admin, require('./src/routes/adminProductos'));
 app.use('/api/v1/admin/proveedores', admin, require('./src/routes/adminProveedores'));
-app.use('/api/v1/admin/entradas', admin, require('./src/routes/adminEntradas'));
 app.use('/api/v1/admin/reportes', admin, require('./src/routes/reportes'));
 app.use('/api/v1/admin/auditoria', admin, require('./src/routes/auditoria'));
 // El taller va al final: sus rutas cuelgan directo de /api/v1

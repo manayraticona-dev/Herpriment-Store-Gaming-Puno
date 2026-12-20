@@ -2,6 +2,8 @@
  * Imprime el SQL de los usuarios demo para pegarlo en isql. No se conecta a la base.
  * USO (desde api-tienda):
  *   node scripts/crear-usuarios-demo.js <claveAdmin> <claveVendedores> <claveTecnicos> <claveComprador>
+ *   node scripts/crear-usuarios-demo.js nuevos <claveSupervisor> <claveAlmacenero> <claveVendedorPrueba>
+ * La segunda forma (F10) suma los roles nuevos a una base que ya tiene los usuarios de la primera.
  */
 const crypto = require('node:crypto'); // viene con Node, no se instala
 
@@ -28,14 +30,35 @@ function claveValida(clave) {
 }
 
 // Arma el INSERT de un trabajador (los textos son fijos, no vienen de fuera)
-function sqlTrabajador(usuario, clave, rol, nombre, secreto) {
+// "enPrueba" = trabajador nuevo: 30 días sin dar descuentos (A5), igual que SP_CREAR_TRABAJADOR
+function sqlTrabajador(usuario, clave, rol, nombre, secreto, enPrueba = false) {
   const totp = secreto ? `'${secreto}'` : 'NULL';
-  return `INSERT INTO USUARIO (NOMBRE_USUARIO, HASH_CLAVE, ROL, NOMBRE_COMPLETO, SECRETO_TOTP)
-VALUES ('${usuario}', '${crearHash(clave)}', '${rol}', '${nombre}', ${totp});`;
+  const prueba = enPrueba ? 'DATEADD(30 DAY TO CURRENT_DATE)' : 'NULL';
+  return `INSERT INTO USUARIO (NOMBRE_USUARIO, HASH_CLAVE, ROL, NOMBRE_COMPLETO, SECRETO_TOTP, EN_PRUEBA_HASTA)
+VALUES ('${usuario}', '${crearHash(clave)}', '${rol}', '${nombre}', ${totp}, ${prueba});`;
+}
+
+// F10: un supervisor y un almacenero (ya de planta) y un vendedor en período de prueba
+function principalNuevos(claves) {
+  if (claves.length !== 3 || !claves.every(claveValida)) {
+    console.error('Uso: node scripts/crear-usuarios-demo.js nuevos <claveSupervisor> <claveAlmacenero> <claveVendedorPrueba>');
+    console.error('Cada clave: mínimo 8 caracteres, con al menos una letra y un número.');
+    process.exitCode = 1;
+    return;
+  }
+  const [claveSupervisor, claveAlmacenero, clavePrueba] = claves;
+  console.log('-- ===== Pegar en isql, conectado como TIENDA_OWNER =====');
+  console.log(sqlTrabajador('supervisor1', claveSupervisor, 'SUPERVISOR', 'Rosa Condori', null));
+  console.log(sqlTrabajador('almacenero1', claveAlmacenero, 'ALMACENERO', 'Pedro Huanca', null));
+  console.log(sqlTrabajador('vendedor3', clavePrueba, 'VENDEDOR', 'Lucia Mamani', null, true));
+  console.log('COMMIT;');
+  console.log('-- ===== Fin del SQL =====');
+  console.log('\nLa cuenta vendedor3 queda en período de prueba: no puede dar descuentos.');
 }
 
 function principal() {
   const claves = process.argv.slice(2); // lo que se escribió después del nombre del archivo
+  if (claves[0] === 'nuevos') return principalNuevos(claves.slice(1));
   if (claves.length !== 4 || !claves.every(claveValida)) {
     console.error('Uso: node scripts/crear-usuarios-demo.js <claveAdmin> <claveVendedores> <claveTecnicos> <claveComprador>');
     console.error('Cada clave: mínimo 8 caracteres, con al menos una letra y un número.');

@@ -1,6 +1,8 @@
-// QUÉ HACE: ingreso de mercadería: suma stock y actualiza el costo (solo admin).
+// QUÉ HACE: ingreso de mercadería: suma stock y actualiza el costo.
+// Solo el ALMACENERO registra (A1); el admin ve el historial para revisar y fijar precios.
 import { useState } from 'react'
 import { pedir } from '../../api'
+import { useSesion } from '../../contexto/SesionContext'
 import { fecha, soles } from '../../formato'
 import { leerFormulario, useAccion } from '../../hooks/useAccion'
 import { useDatos } from '../../hooks/useDatos'
@@ -10,17 +12,19 @@ import Paginacion from '../../components/Paginacion'
 import Tabla from '../../components/Tabla'
 
 export default function Entradas() {
+  const { usuario } = useSesion()
+  const registra = usuario.rol === 'ALMACENERO'
   const [pagina, setPagina] = useState(1)
-  const lista = useDatos(`/admin/entradas?pagina=${pagina}`)
-  const productos = useDatos('/admin/productos?limite=100')
-  const proveedores = useDatos('/admin/proveedores?limite=100')
+  const lista = useDatos(`/almacen/entradas?pagina=${pagina}`)
+  const productos = useDatos(registra ? '/productos?limite=100' : null)
+  const proveedores = useDatos(registra ? '/almacen/proveedores?limite=100' : null)
   const { error, aviso, ocupado, ejecutar } = useAccion()
 
   function registrar(evento) {
     const cuerpo = leerFormulario(evento)
     const formulario = evento.target
     ejecutar(async () => {
-      await pedir('/admin/entradas', { metodo: 'POST', cuerpo })
+      await pedir('/almacen/entradas', { metodo: 'POST', cuerpo })
       formulario.reset()
       lista.recargar()
     }, 'Entrada registrada: el stock aumentó')
@@ -29,6 +33,7 @@ export default function Entradas() {
   return (
     <>
       <h1>Entradas de inventario</h1>
+      {registra ? (
       <form onSubmit={registrar} className="tarjeta mb-3 grid items-end gap-2 sm:grid-cols-3">
         <label>
           Producto
@@ -49,6 +54,7 @@ export default function Entradas() {
         <Campo etiqueta="Observación" name="observacion" maxLength={200} />
         <button className="btn" disabled={ocupado}>Registrar entrada</button>
       </form>
+      ) : <p className="tarjeta mb-3 text-sm">Solo el almacenero registra entradas. Aquí puede revisar quién recibió cada mercadería.</p>}
       <Alerta error={error || lista.error} aviso={aviso} />
       <Tabla
         clave="id_entrada"

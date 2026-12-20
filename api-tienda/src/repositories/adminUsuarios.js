@@ -14,4 +14,8 @@ const cambiarEstado = (quien, id, accion) => conTransaccion(pools.interna, quien
   tx, 'EXECUTE PROCEDURE SP_CAMBIAR_ESTADO_USUARIO(?, ?)', [id, accion],
 ));
 
-module.exports = { buscar, crear, cambiarEstado };
+const terminarPrueba = (quien, id) => conTransaccion(pools.interna, quien, (tx) => ejecutar(
+  tx, 'EXECUTE PROCEDURE SP_TERMINAR_PRUEBA(?)', [id],
+));
+
+module.exports = { buscar, crear, cambiarEstado, terminarPrueba };

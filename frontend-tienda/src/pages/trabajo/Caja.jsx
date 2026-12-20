@@ -1,16 +1,25 @@
 // QUÉ HACE: venta en mostrador: cliente, productos, descuento, total y boleta.
+// Descuento: hasta 10% libre · de 10% a 20% pide la clave del supervisor · más de 20% no se puede (A3).
 // POR QUÉ ASÍ: envía producto, cantidad y descuento; nunca precios (SEC-02). Es todo o nada (BD-PER-03).
 // CÓMO EXPLICARLO: "si no hay stock de una línea, no se guarda ni la boleta".
 import { useEffect, useRef, useState } from 'react'
 import { consulta, pedir } from '../../api'
-import { PAGOS, soles } from '../../formato'
+import { nivelDescuento, PAGOS, soles } from '../../formato'
 import { useAccion } from '../../hooks/useAccion'
 import { useDatos } from '../../hooks/useDatos'
 import { Lista } from '../../components/Campo'
 import Alerta from '../../components/Alerta'
+import AutorizacionSupervisor from '../../components/AutorizacionSupervisor'
 import Boleta from '../../components/Boleta'
 import BuscarCliente from '../../components/BuscarCliente'
 import Tabla from '../../components/Tabla'
+
+// Aviso bajo el descuento de cada línea
+function AvisoDescuento({ nivel }) {
+  if (nivel === 'PROHIBIDO') return <span className="block text-red-700">Supera el 20%</span>
+  if (nivel === 'SUPERVISOR') return <span className="block text-amber-700">Pide supervisor</span>
+  return null
+}
 
 export default function Caja() {
   const [cliente, setCliente] = useState(null) // null = CLIENTE VARIOS
@@ -19,6 +28,7 @@ export default function Caja() {
   const [metodoPago, setMetodoPago] = useState('EFECTIVO')
   const [venta, setVenta] = useState(null)
   const [numeroVenta, setNumeroVenta] = useState(0) // limpia el buscador de cliente
+  const [llamando, setLlamando] = useState(false) // true = se muestra la ventana del supervisor
   const { error, ocupado, ejecutar } = useAccion()
   const resultados = useDatos(texto.trim() ? `/productos${consulta({ busqueda: texto.trim(), limite: 8 })}` : null)
   const buscador = useRef(null)
@@ -36,7 +46,9 @@ export default function Caja() {
 
   const total = lineas.reduce((s, l) => s + (l.precio - l.descuento) * l.cantidad, 0)
   const gravada = total / 1.18
-  const excedida = lineas.some((l) => l.descuento > l.precio * 0.2)
+  const nivel = (l) => nivelDescuento(l.descuento, l.precio)
+  const excedida = lineas.some((l) => nivel(l) === 'PROHIBIDO')
+  const pideSupervisor = lineas.some((l) => nivel(l) === 'SUPERVISOR')
 
   function agregar(p) {
     if (lineas.some((l) => l.idProducto === p.id_producto)) return
@@ -47,14 +59,20 @@ export default function Caja() {
 
   const editar = (id, campo, valor) => setLineas(lineas.map((l) => (l.idProducto === id ? { ...l, [campo]: Number(valor) } : l)))
 
-  const confirmar = () => ejecutar(async () => {
+  // autorizacion = { usuario, clave } del supervisor; solo existe si algún descuento pasa del 10%
+  const confirmar = (autorizacion) => ejecutar(async () => {
     const items = lineas.map(({ idProducto, cantidad, descuento }) => ({ idProducto, cantidad, descuento }))
-    setVenta(await pedir('/ventas', { metodo: 'POST', cuerpo: { idCliente: cliente?.id_cliente, metodoPago, items } }))
+    const cuerpo = { idCliente: cliente?.id_cliente, metodoPago, items, autorizacion }
+    setVenta(await pedir('/ventas', { metodo: 'POST', cuerpo }))
+    setLlamando(false)
     setLineas([])
     setCliente(null)
     setNumeroVenta(numeroVenta + 1)
     window.scrollTo(0, 0)
   })
+
+  // Si hay un descuento de 10% a 20%, primero se llama al supervisor
+  const alCobrar = () => (pideSupervisor ? setLlamando(true) : confirmar())
 
   const numero = (l, campo, propiedades) => (
     <input type="number" aria-label={`${campo} de ${l.nombre}`} className="w-24" value={l[campo]} onChange={(e) => editar(l.idProducto, campo, e.target.value)} {...propiedades} />
@@ -91,7 +109,7 @@ export default function Caja() {
             ['Producto', (l) => <>{l.nombre}{l.cantidad > l.stock && <span className="block text-red-700">Solo hay {l.stock}</span>}</>],
             ['Precio', (l) => soles(l.precio)],
             ['Cantidad', (l) => numero(l, 'cantidad', { min: 1 })],
-            ['Desc. por unidad', (l) => <>{numero(l, 'descuento', { min: 0, step: '0.01' })}{l.descuento > l.precio * 0.2 && <span className="block text-red-700">Supera el 20%</span>}</>],
+            ['Desc. por unidad', (l) => <>{numero(l, 'descuento', { min: 0, step: '0.01' })}<AvisoDescuento nivel={nivel(l)} /></>],
             ['Subtotal', (l) => soles((l.precio - l.descuento) * l.cantidad)],
             ['', (l) => <button type="button" className="btn-sec" onClick={() => setLineas(lineas.filter((x) => x !== l))}>Quitar</button>],
           ]}
@@ -104,9 +122,18 @@ export default function Caja() {
           <p className="text-sm">Op. gravada {soles(gravada)} · IGV {soles(total - gravada)}</p>
           <p className="text-2xl font-bold">Total {soles(total)}</p>
         </div>
-        <button ref={cobrar} type="button" className="btn" disabled={ocupado || !lineas.length || excedida} onClick={confirmar}>Confirmar venta (F9)</button>
+        <button ref={cobrar} type="button" className="btn" disabled={ocupado || !lineas.length || excedida} onClick={alCobrar}>Confirmar venta (F9)</button>
         <div className="w-full"><Alerta error={error} /></div>
       </section>
+      {llamando && (
+        <AutorizacionSupervisor
+          motivo="Hay un descuento mayor al 10%. Necesita la clave de un supervisor."
+          error={error}
+          ocupado={ocupado}
+          alAutorizar={confirmar}
+          alCancelar={() => setLlamando(false)}
+        />
+      )}
     </div>
   )
 }

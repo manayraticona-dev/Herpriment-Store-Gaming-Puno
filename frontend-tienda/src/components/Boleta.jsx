@@ -16,13 +16,13 @@ export default function Boleta({ venta }) {
           ['Producto', (l) => l.nombre],
           ['Cant.', (l) => l.cantidad],
           ['Precio', (l) => soles(l.precio_unitario)],
-          ['Desc.', (l) => soles(l.descuento)],
+          ['Desc.', (l) => <>{soles(l.descuento)}{l.autorizo_descuento && <span className="block text-xs">Autorizó: {l.autorizo_descuento}</span>}</>],
           ['Subtotal', (l) => soles(l.subtotal)],
         ]}
       />
       <p className="mt-2 text-right text-sm">Op. gravada {soles(venta.op_gravada)} · IGV 18% {soles(venta.igv)}</p>
       <p className="text-right text-lg font-bold">Total {soles(venta.total)}</p>
-      {venta.motivo_anulacion && <p className="text-sm text-red-700">Anulada: {venta.motivo_anulacion}</p>}
+      {venta.motivo_anulacion && <p className="text-sm text-red-700">Anulada: {venta.motivo_anulacion}{venta.autorizo_anulacion && ` · Aprobó: ${venta.autorizo_anulacion}`}</p>}
       <button type="button" className="btn no-imprimir mt-2" onClick={() => window.print()}>Imprimir</button>
     </section>
   )

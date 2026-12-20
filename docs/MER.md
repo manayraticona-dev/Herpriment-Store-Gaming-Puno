@@ -17,8 +17,10 @@ erDiagram
     CLIENTE ||--o{ VENTA : compra
     USUARIO ||--o{ VENTA : vende
     USUARIO |o--o{ VENTA : anula
+    USUARIO |o--o{ VENTA : USUARIO_VENTA_AUTORIZA
     VENTA ||--|{ VENTA_PRODUCTO : contiene
     PRODUCTO ||--o{ VENTA_PRODUCTO : "se vende en"
+    USUARIO |o--o{ VENTA_PRODUCTO : USUARIO_VENTA_PRODUCTO_AUTORIZA
     CLIENTE ||--o{ PEDIDO_WEB : hace
     VENTA |o--o| PEDIDO_WEB : "nace de"
     USUARIO |o--o{ PEDIDO_WEB : cierra
@@ -42,6 +44,7 @@ erDiagram
         TIMESTAMP_TZ BLOQUEADO_HASTA
         D_BOOLEANO ACTIVO
         D_FECHA_HORA FECHA_CREACION
+        DATE EN_PRUEBA_HASTA
     }
     CLIENTE {
         INTEGER ID_CLIENTE PK
@@ -77,6 +80,7 @@ erDiagram
         D_STOCK STOCK_MINIMO
         D_BOOLEANO ACTIVO
         D_FECHA_HORA FECHA_REGISTRO
+        D_UBICACION UBICACION
     }
     ENTRADA_INVENTARIO {
         INTEGER ID_ENTRADA PK
@@ -99,6 +103,7 @@ erDiagram
         TIMESTAMP_TZ FECHA_ANULACION
         VARCHAR MOTIVO_ANULACION
         INTEGER ID_USUARIO_ANULA FK
+        INTEGER ID_USUARIO_AUTORIZA_ANULACION FK
     }
     VENTA_PRODUCTO {
         INTEGER ID_VENTA PK, FK
@@ -107,6 +112,7 @@ erDiagram
         D_MONEDA PRECIO_UNITARIO
         D_MONEDA DESCUENTO
         CALCULADO SUBTOTAL
+        INTEGER ID_USUARIO_AUTORIZA FK
     }
     PEDIDO_WEB {
         INTEGER ID_PEDIDO PK
@@ -177,5 +183,7 @@ erDiagram
     }
 ```
 
+- **v1.1 (F10):** `D_ROL` suma `SUPERVISOR` y `ALMACENERO` (valores de `USUARIO.ROL`, no son tablas). `USUARIO.EN_PRUEBA_HASTA` marca los 30 dias de prueba. `VENTA.ID_USUARIO_AUTORIZA_ANULACION` y `VENTA_PRODUCTO.ID_USUARIO_AUTORIZA` guardan quien aprobo una anulacion o un descuento mayor al 10 %. `PRODUCTO.UBICACION` (`TIENDA` o `ALMACEN`).
+- `MER.png` y `MER.drawio` (notacion Chen) ya incluyen lo de la F10: rombos `USUARIO_VENTA_AUTORIZA` y `USUARIO_VENTA_PRODUCTO_AUTORIZA`, y los ovalos `EN_PRUEBA_HASTA` y `UBICACION`. `USUARIO_VENTA_PRODUCTO_AUTORIZA` une a `USUARIO` con la relacion `VENTA_PRODUCTO` (que ya tiene atributos y genera tabla).
 - `AUDITORIA` no tiene relaciones a proposito: el rastro sobrevive aunque se borre el registro.
 - `SCHEMA_VERSION` y `AUDITORIA_HISTORICO` son tablas tecnicas y no van en el MER.

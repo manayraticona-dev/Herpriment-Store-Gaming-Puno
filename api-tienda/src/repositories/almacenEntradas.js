@@ -1,4 +1,4 @@
-// QUÉ HACE: ingresos de mercadería.
+// QUÉ HACE: ingresos de mercadería (los registra el almacenero).
 const { pools, ejecutar, conTransaccion } = require('../db');
 const { listar } = require('./comun');
 

@@ -28,7 +28,8 @@ const Stock = lazy(() => import('./pages/trabajo/Stock'))
 const Usuarios = lazy(() => import('./pages/admin/Usuarios'))
 const Productos = lazy(() => import('./pages/admin/Productos'))
 const Proveedores = lazy(() => import('./pages/admin/Proveedores'))
-const Entradas = lazy(() => import('./pages/admin/Entradas'))
+const Entradas = lazy(() => import('./pages/almacen/Entradas'))
+const Panel = lazy(() => import('./pages/supervisor/Panel'))
 const Reportes = lazy(() => import('./pages/admin/Reportes'))
 const Auditoria = lazy(() => import('./pages/admin/Auditoria'))
 
@@ -54,20 +55,27 @@ export default function App() {
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/mi-cuenta" element={<MiCuenta />} />
             </Route>
-            <Route element={<RutaProtegida roles={['VENDEDOR', 'ADMIN']} />}>
+            <Route element={<RutaProtegida roles={['VENDEDOR', 'SUPERVISOR', 'ADMIN']} />}>
               <Route path="/trabajo/caja" element={<Caja />} />
               <Route path="/trabajo/ventas" element={<Ventas />} />
               <Route path="/trabajo/pedidos" element={<PedidosWeb />} />
             </Route>
-            <Route element={<RutaProtegida roles={['VENDEDOR', 'TECNICO', 'ADMIN']} />}>
+            <Route element={<RutaProtegida roles={['VENDEDOR', 'SUPERVISOR', 'TECNICO', 'ADMIN']} />}>
               <Route path="/trabajo/taller" element={<Taller />} />
+            </Route>
+            <Route element={<RutaProtegida roles={['VENDEDOR', 'SUPERVISOR', 'ALMACENERO', 'TECNICO', 'ADMIN']} />}>
               <Route path="/trabajo/stock" element={<Stock />} />
+            </Route>
+            <Route element={<RutaProtegida roles={['ALMACENERO', 'ADMIN']} />}>
+              <Route path="/almacen/entradas" element={<Entradas />} />
+            </Route>
+            <Route element={<RutaProtegida roles={['SUPERVISOR', 'ADMIN']} />}>
+              <Route path="/supervisor" element={<Panel />} />
             </Route>
             <Route element={<RutaProtegida roles={['ADMIN']} />}>
               <Route path="/admin/usuarios" element={<Usuarios />} />
               <Route path="/admin/productos" element={<Productos />} />
               <Route path="/admin/proveedores" element={<Proveedores />} />
-              <Route path="/admin/entradas" element={<Entradas />} />
               <Route path="/admin/reportes" element={<Reportes />} />
               <Route path="/admin/auditoria" element={<Auditoria />} />
             </Route>

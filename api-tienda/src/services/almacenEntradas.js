@@ -1,7 +1,7 @@
-// QUÉ HACE: valida el ingreso de mercadería.
+// QUÉ HACE: valida el ingreso de mercadería. El rol lo exige la ruta y otra vez el procedimiento.
 const { texto, entero, decimal, esId, pagina } = require('../validar');
 
-module.exports = function crearServicioAdminEntradas(repo = require('../repositories/adminEntradas')) {
+module.exports = function crearServicioAlmacenEntradas(repo = require('../repositories/almacenEntradas')) {
   const registrar = (quien, cuerpo) => repo.registrar(quien, {
     idProducto: esId(cuerpo.idProducto, 'idProducto'),
     idProveedor: esId(cuerpo.idProveedor, 'idProveedor'),

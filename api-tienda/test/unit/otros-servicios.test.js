@@ -44,7 +44,7 @@ test('proveedores y entradas', async () => {
   await proveedores.buscar({});
   await proveedores.guardar(QUIEN, null, { ruc: '20123456789', razonSocial: 'Distribuidora Sur' });
   await proveedores.guardar(QUIEN, 1, { ruc: '20123456789', razonSocial: 'Distribuidora Sur', activo: false });
-  const entradas = servicio('adminEntradas', repo);
+  const entradas = servicio('almacenEntradas', repo);
   await entradas.buscar({});
   await entradas.registrar(QUIEN, { idProducto: 1, idProveedor: 1, cantidad: 5, costoUnitario: 10 });
   assert.throws(() => entradas.registrar(QUIEN, { idProducto: 1, idProveedor: 1, cantidad: 0, costoUnitario: 10 }), estado(400));

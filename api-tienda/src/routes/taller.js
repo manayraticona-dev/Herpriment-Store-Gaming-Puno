@@ -1,9 +1,9 @@
-// QUÉ HACE: rutas del taller (vendedor, técnico y administrador).
+// QUÉ HACE: rutas del taller (vendedor, supervisor, técnico y administrador).
 const router = require('express').Router();
 const { requiereRol, quien } = require('../middlewares/auth');
 const servicio = require('../services/taller')();
 
-const equipo = requiereRol('VENDEDOR', 'TECNICO', 'ADMIN');
+const equipo = requiereRol('VENDEDOR', 'SUPERVISOR', 'TECNICO', 'ADMIN');
 const sesion = (req) => req.session.usuario;
 
 router.get('/tipos-servicio', equipo, async (req, res) => res.json(await servicio.tiposServicio()));

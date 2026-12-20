@@ -14,10 +14,10 @@ import Tabla from '../../components/Tabla'
 
 // Estado actual -> a cuál puede pasar y quién (el diagnóstico tiene su propio formulario)
 const PASOS = {
-  RECIBIDO: [['CANCELADO', ['TECNICO', 'VENDEDOR', 'ADMIN']]],
-  DIAGNOSTICADO: [['EN_PROCESO', ['TECNICO', 'VENDEDOR', 'ADMIN']], ['CANCELADO', ['TECNICO', 'VENDEDOR', 'ADMIN']]],
+  RECIBIDO: [['CANCELADO', ['TECNICO', 'VENDEDOR', 'SUPERVISOR', 'ADMIN']]],
+  DIAGNOSTICADO: [['EN_PROCESO', ['TECNICO', 'VENDEDOR', 'SUPERVISOR', 'ADMIN']], ['CANCELADO', ['TECNICO', 'VENDEDOR', 'SUPERVISOR', 'ADMIN']]],
   EN_PROCESO: [['LISTO', ['TECNICO', 'ADMIN']]],
-  LISTO: [['ENTREGADO', ['VENDEDOR', 'ADMIN']]],
+  LISTO: [['ENTREGADO', ['VENDEDOR', 'SUPERVISOR', 'ADMIN']]],
 }
 
 function Detalle({ orden, alCambiar }) {

@@ -5,7 +5,7 @@ const crearServicio = require('../../src/services/adminUsuarios');
 const { falso, estado, QUIEN } = require('./falso');
 
 const armar = () => {
-  const repo = falso({ crear: { id_usuario: 11 }, cambiarEstado: null, buscar: {} });
+  const repo = falso({ crear: { id_usuario: 11 }, cambiarEstado: null, buscar: {}, terminarPrueba: null });
   return { repo, servicio: crearServicio(repo) };
 };
 
@@ -28,4 +28,14 @@ test('cambiar estado: solo acciones de la lista', async () => {
   await servicio.buscar({});
   await assert.rejects(servicio.cambiarEstado(QUIEN, 3, { accion: 'BORRAR' }), estado(400));
   assert.deepEqual(await servicio.cambiarEstado(QUIEN, 3, { accion: 'BLOQUEAR' }), { mensaje: 'Listo' });
+});
+
+test('roles nuevos: almacenero y supervisor se pueden crear; terminar prueba pide un id válido', async () => {
+  const { repo, servicio } = armar();
+  await servicio.crear(QUIEN, { usuario: 'almacen1', nombre: 'Rosa', rol: 'ALMACENERO', clave: 'segura123' });
+  const creado = await servicio.crear(QUIEN, { usuario: 'super1', nombre: 'Mario', rol: 'SUPERVISOR', clave: 'segura123' });
+  assert.deepEqual(creado, { id_usuario: 11 }); // solo el ADMIN recibe secreto del celular
+  assert.equal(repo.llamadas[1][2].secreto, null);
+  await assert.rejects(servicio.terminarPrueba(QUIEN, 'abc'), estado(400));
+  assert.deepEqual(await servicio.terminarPrueba(QUIEN, 4), { mensaje: 'Listo' });
 });

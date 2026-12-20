@@ -1,4 +1,4 @@
-// QUÉ HACE: prueba 4 reglas contra el Firebird real (solo en la laptop, usa el .env).
+// QUÉ HACE: prueba 6 reglas contra el Firebird real (solo en la laptop, usa el .env).
 // POR QUÉ ASÍ: ACID, IDOR, permisos y bloqueo no se pueden probar con dobles (ARQ-03).
 // CÓMO EXPLICARLO: "aquí no hay repositorio falso: es la app hablando con la base de verdad".
 const { test, after } = require('node:test');
@@ -7,6 +7,7 @@ const crypto = require('node:crypto');
 const { pools, consultar, cerrar } = require('../../src/db');
 const repoVentas = require('../../src/repositories/ventas');
 const repoUsuarios = require('../../src/repositories/adminUsuarios');
+const repoEntradas = require('../../src/repositories/almacenEntradas');
 const servicioCuenta = require('../../src/services/miCuenta')();
 const servicioAuth = require('../../src/services/auth')();
 
@@ -85,4 +86,22 @@ test('bloqueo: tras 5 contraseñas incorrectas la cuenta responde 423', async ()
   } finally {
     await desbloquear();
   }
+});
+
+// Separación de funciones (F10): lo decide la base, no la pantalla
+test('separación de funciones: el vendedor no puede registrar una entrada de mercadería', async () => {
+  const vendedor = await usuarioConRol('VENDEDOR');
+  const [producto] = await consultar(pools.interna, 'SELECT ID_PRODUCTO FROM V_PRODUCTO_VENTA ROWS 1');
+  const [proveedor] = await consultar(pools.interna, 'SELECT ID_PROVEEDOR FROM V_PROVEEDOR ROWS 1');
+  await assert.rejects(repoEntradas.registrar({ idUsuario: vendedor.id_usuario, ip: IP }, {
+    idProducto: producto.id_producto, idProveedor: proveedor.id_proveedor, cantidad: 1, costo: 1, observacion: null,
+  }), /E_ACCESO_DENEGADO/);
+});
+
+test('anular una venta sin autorizador (o con uno que es el mismo vendedor) falla', async () => {
+  const vendedor = await usuarioConRol('VENDEDOR');
+  const quien = { idUsuario: vendedor.id_usuario, ip: IP };
+  const [venta] = await consultar(pools.interna, "SELECT ID_VENTA FROM V_VENTA_RESUMEN WHERE ESTADO = 'EMITIDA' ROWS 1");
+  await assert.rejects(repoVentas.anular(quien, venta.id_venta, 'Prueba', null), /E_AUTORIZACION_INVALIDA/);
+  await assert.rejects(repoVentas.anular(quien, venta.id_venta, 'Prueba', vendedor.id_usuario), /E_AUTORIZACION_INVALIDA/);
 });

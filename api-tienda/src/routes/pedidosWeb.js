@@ -3,7 +3,7 @@ const router = require('express').Router();
 const { requiereRol, quien } = require('../middlewares/auth');
 const servicio = require('../services/pedidosWeb')();
 
-router.use(requiereRol('VENDEDOR', 'ADMIN'));
+router.use(requiereRol('VENDEDOR', 'SUPERVISOR', 'ADMIN'));
 
 router.get('/', async (req, res) => res.json(await servicio.buscar(req.query)));
 router.get('/:id', async (req, res) => res.json(await servicio.detalle(req.params.id)));

@@ -333,7 +333,7 @@
     "/productos": {
       "get": {
         "tags": [
-          "3. Caja (vendedor o admin)"
+          "3. Caja (vendedor, supervisor o admin)"
         ],
         "summary": "Productos con stock exacto",
         "parameters": [
@@ -384,7 +384,7 @@
     "/clientes": {
       "get": {
         "tags": [
-          "3. Caja (vendedor o admin)"
+          "3. Caja (vendedor, supervisor o admin)"
         ],
         "summary": "Clientes (datos tapados)",
         "parameters": [
@@ -433,7 +433,7 @@
       },
       "post": {
         "tags": [
-          "3. Caja (vendedor o admin)"
+          "3. Caja (vendedor, supervisor o admin)"
         ],
         "summary": "Cliente nuevo",
         "requestBody": {
@@ -475,7 +475,7 @@
     "/clientes/{id}": {
       "put": {
         "tags": [
-          "3. Caja (vendedor o admin)"
+          "3. Caja (vendedor, supervisor o admin)"
         ],
         "summary": "Editar cliente",
         "parameters": [
@@ -528,9 +528,9 @@
     "/ventas": {
       "post": {
         "tags": [
-          "3. Caja (vendedor o admin)"
+          "3. Caja (vendedor, supervisor o admin)"
         ],
-        "summary": "Registrar venta (el precio lo pone la base)",
+        "summary": "Registrar venta (descuento hasta 10% libre; de 10% a 20% con la clave de un supervisor; más de 20% nunca)",
         "requestBody": {
           "required": true,
           "content": {
@@ -547,7 +547,11 @@
                     "cantidad": 1,
                     "descuento": 0
                   }
-                ]
+                ],
+                "autorizacion": {
+                  "usuario": "SUPERVISOR_SOLO_SI_EL_DESCUENTO_PASA_DEL_10%",
+                  "clave": "ESCRIBA_SU_CLAVE"
+                }
               }
             }
           }
@@ -563,7 +567,7 @@
             "description": "Sin sesión"
           },
           "403": {
-            "description": "Sin permiso o sin token CSRF"
+            "description": "Sin permiso, sin token CSRF, descuento que pide supervisor o autorización no válida"
           },
           "409": {
             "description": "Conflicto con una regla del negocio"
@@ -572,7 +576,7 @@
       },
       "get": {
         "tags": [
-          "3. Caja (vendedor o admin)"
+          "3. Caja (vendedor, supervisor o admin)"
         ],
         "summary": "Historial de ventas",
         "parameters": [
@@ -638,7 +642,7 @@
     "/ventas/{id}": {
       "get": {
         "tags": [
-          "3. Caja (vendedor o admin)"
+          "3. Caja (vendedor, supervisor o admin)"
         ],
         "summary": "Boleta con sus líneas",
         "parameters": [
@@ -674,9 +678,9 @@
     "/ventas/{id}/anular": {
       "patch": {
         "tags": [
-          "3. Caja (vendedor o admin)"
+          "3. Caja (vendedor, supervisor o admin)"
         ],
-        "summary": "Anular venta (solo admin)",
+        "summary": "Anular venta del mismo día: la pide una persona y la aprueba otra (supervisor o admin)",
         "parameters": [
           {
             "name": "id",
@@ -696,7 +700,11 @@
                 "type": "object"
               },
               "example": {
-                "motivo": "Venta de prueba"
+                "motivo": "Venta de prueba",
+                "autorizacion": {
+                  "usuario": "supervisor1",
+                  "clave": "ESCRIBA_SU_CLAVE"
+                }
               }
             }
           }
@@ -712,13 +720,13 @@
             "description": "Sin sesión"
           },
           "403": {
-            "description": "Sin permiso o sin token CSRF"
+            "description": "Sin permiso o autorización no válida (la misma persona, o no es supervisor)"
           },
           "404": {
             "description": "No encontrado"
           },
           "409": {
-            "description": "Conflicto con una regla del negocio"
+            "description": "Venta ya anulada o de otro día"
           }
         }
       }
@@ -726,7 +734,7 @@
     "/pedidos-web": {
       "get": {
         "tags": [
-          "3. Caja (vendedor o admin)"
+          "3. Caja (vendedor, supervisor o admin)"
         ],
         "summary": "Bandeja de pedidos web",
         "parameters": [
@@ -777,7 +785,7 @@
     "/pedidos-web/{id}": {
       "get": {
         "tags": [
-          "3. Caja (vendedor o admin)"
+          "3. Caja (vendedor, supervisor o admin)"
         ],
         "summary": "Detalle del pedido",
         "parameters": [
@@ -813,7 +821,7 @@
     "/pedidos-web/{id}/convertir": {
       "post": {
         "tags": [
-          "3. Caja (vendedor o admin)"
+          "3. Caja (vendedor, supervisor o admin)"
         ],
         "summary": "Convertir en venta",
         "parameters": [
@@ -865,7 +873,7 @@
     "/pedidos-web/{id}/cancelar": {
       "patch": {
         "tags": [
-          "3. Caja (vendedor o admin)"
+          "3. Caja (vendedor, supervisor o admin)"
         ],
         "summary": "Cancelar pedido",
         "parameters": [
@@ -1628,7 +1636,7 @@
         "tags": [
           "6. Administrador"
         ],
-        "summary": "Crear trabajador",
+        "summary": "Crear trabajador (roles: ADMIN, SUPERVISOR, VENDEDOR, ALMACENERO, TECNICO; queda 30 días en prueba)",
         "requestBody": {
           "required": true,
           "content": {
@@ -2044,12 +2052,12 @@
         }
       }
     },
-    "/admin/entradas": {
+    "/almacen/entradas": {
       "get": {
         "tags": [
-          "6. Administrador"
+          "7. Almacén (almacenero)"
         ],
-        "summary": "Ingresos de mercadería",
+        "summary": "Ingresos de mercadería (lo ve el almacenero y el admin)",
         "parameters": [
           {
             "name": "pagina",
@@ -2087,9 +2095,9 @@
       },
       "post": {
         "tags": [
-          "6. Administrador"
+          "7. Almacén (almacenero)"
         ],
-        "summary": "Registrar ingreso",
+        "summary": "Registrar ingreso (solo el almacenero)",
         "requestBody": {
           "required": true,
           "content": {
@@ -2118,7 +2126,94 @@
             "description": "Sin sesión"
           },
           "403": {
+            "description": "Sin permiso: solo el ALMACENERO registra entradas"
+          }
+        }
+      }
+    },
+    "/almacen/proveedores": {
+      "get": {
+        "tags": [
+          "7. Almacén (almacenero)"
+        ],
+        "summary": "Proveedores, solo lectura (para elegir al registrar una entrada)",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
             "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      }
+    },
+    "/supervisor/en-prueba": {
+      "get": {
+        "tags": [
+          "8. Supervisor"
+        ],
+        "summary": "Trabajadores en prueba: ventas, anuladas y líneas con descuento (supervisor o admin)",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "404": {
+            "description": "No encontrado"
           }
         }
       }
@@ -2239,6 +2334,39 @@
           },
           "403": {
             "description": "Sin permiso o sin token CSRF"
+          }
+        }
+      }
+    },
+    "/admin/usuarios/{id}/terminar-prueba": {
+      "patch": {
+        "tags": [
+          "6. Administrador"
+        ],
+        "summary": "Terminar el período de prueba de un trabajador (solo admin)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "404": {
+            "description": "No encontrado"
           }
         }
       }

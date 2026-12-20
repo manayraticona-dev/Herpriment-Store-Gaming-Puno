@@ -13,6 +13,7 @@ const REPORTES = {
   'ordenes-pendientes': ['V_RPT_ORDENES_PENDIENTES', 'DIAS DESC, ID_ORDEN'],
   'clientes-todas-categorias': ['V_RPT_CLIENTES_TODAS_CATEGORIAS', 'APELLIDOS, NOMBRES'],
   'tecnicos-todos-servicios': ['V_RPT_TECNICOS_TODOS_SERVICIOS', 'TECNICO'],
+  'operaciones-en-prueba': ['V_RPT_OPERACIONES_EN_PRUEBA', 'EN_PRUEBA_HASTA, ID_USUARIO'],
 };
 
 function leer(nombre, pag) {

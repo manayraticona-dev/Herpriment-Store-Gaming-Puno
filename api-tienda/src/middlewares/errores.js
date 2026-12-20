@@ -21,6 +21,10 @@ const EXCEPCIONES = {
   E_TRANSICION_INVALIDA: [409, 'No se puede pasar a ese estado'],
   E_RIESGO_NO_ACEPTADO: [409, 'El cliente debe aceptar el riesgo de este servicio'],
   E_DIAGNOSTICO_REQUERIDO: [400, 'Falta registrar el diagnóstico'],
+  E_AUTORIZACION_INVALIDA: [403, 'La autorización no es válida: debe ser de un supervisor o administrador distinto a usted'],
+  E_DESCUENTO_REQUIERE_AUTORIZACION: [403, 'Un descuento mayor al 10% necesita la clave de un supervisor'],
+  E_EN_PERIODO_PRUEBA: [403, 'Un trabajador en período de prueba no puede dar descuentos'],
+  E_ANULACION_FUERA_DE_DIA: [409, 'Solo se pueden anular ventas del mismo día'],
 };
 
 // Errores propios de Firebird, reconocidos por su texto

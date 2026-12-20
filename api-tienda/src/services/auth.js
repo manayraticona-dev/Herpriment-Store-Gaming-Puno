@@ -18,7 +18,7 @@ function revisarBloqueo(usuario) {
 
 const paraSesion = (u) => ({ id: u.id_usuario, rol: u.rol, nombre: u.nombre, idCliente: u.id_cliente });
 
-module.exports = function crearServicioAuth(repo = require('../repositories/auth')) {
+function crearServicioAuth(repo = require('../repositories/auth')) {
   async function login(cuerpo, ip) {
     const nombre = texto(cuerpo.usuario, 'el usuario', { max: 30 }).toLowerCase();
     const clave = texto(cuerpo.clave, 'la contraseña', { max: 100 });
@@ -55,4 +55,7 @@ module.exports = function crearServicioAuth(repo = require('../repositories/auth
   }
 
   return { login, verificarMfa, registrar };
-};
+}
+
+// El cuadro "Llame al supervisor" (autorizacion.js) usa las mismas dos piezas
+module.exports = Object.assign(crearServicioAuth, { revisarBloqueo, HASH_FALSO });

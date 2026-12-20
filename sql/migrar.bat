@@ -13,7 +13,7 @@ if not defined ISC_USER goto sin_credenciales
 if not defined ISC_PASSWORD goto sin_credenciales
 
 rem Se recorre en orden. Si una version falla, no se sigue con las demas.
-for %%V in (V001 V002 V003 V004 V005 V006 V007 V008 V009) do (
+for %%V in (V001 V002 V003 V004 V005 V006 V007 V008 V009 V010 V011 V012 V013) do (
     call :aplicar %%V
     if errorlevel 1 goto error
 )
