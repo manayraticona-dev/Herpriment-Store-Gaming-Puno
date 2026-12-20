@@ -170,6 +170,7 @@ Cabecera de las boletas
 | `FECHA_ANULACION` | TIMESTAMP WITH TIME ZONE | Sí |  | Solo si esta anulada | Solo si la venta está anulada (`CHK_VENTA_ANULACION`) |
 | `MOTIVO_ANULACION` | VARCHAR(200) | Sí |  | Solo si esta anulada | Solo si está anulada (`CHK_VENTA_ANULACION`) |
 | `ID_USUARIO_ANULA` | INTEGER | Sí |  | Quien anulo; solo si esta anulada | Solo si está anulada (`CHK_VENTA_ANULACION`) |
+| `ACEPTA_POLITICA` | `D_BOOLEANO` | Sí |  | **F11:** el cliente acepto "no se aceptan devoluciones; garantia solo por falla de fabrica" | Las ventas anteriores a la v1.1 no la tienen. Hoy la exige `SP_CREAR_VENTA`; el `CHECK` llega en la F12 con `ID_TURNO` |
 
 **Restricciones**
 
@@ -192,6 +193,7 @@ Productos incluidos en cada boleta
 | `PRECIO_UNITARIO` | `D_MONEDA` (DECIMAL(12,2)) | No |  | Precio del momento de la venta |  |
 | `DESCUENTO` | `D_MONEDA` (DECIMAL(12,2)) | No | 0 | Rebaja por unidad |  |
 | `SUBTOTAL` | TIPO 26 calculada: `(CANTIDAD * (PRECIO_UNITARIO - DESCUENTO))` | calculada |  | Calculado: cantidad por (precio menos descuento) |  |
+| `PROBADO` | `D_BOOLEANO` | Sí |  | **F11:** se probo frente al cliente; obligatorio en `CONSOLA` y `MANDO` | Las lineas anteriores a la v1.1 no lo tienen; el procedimiento lo exige en las nuevas |
 
 **Restricciones**
 
@@ -357,6 +359,38 @@ Registro de cambios importantes
 
 - `CHK_AUDITORIA_OPERACION` · `CHECK (OPERACION IN ('INSERT','UPDATE','DELETE'))`
 - `PK_AUDITORIA` · PRIMARY KEY (ID_AUDITORIA)
+
+## RECLAMO_GARANTIA
+
+**F11 (A7).** Reclamo de garantia de 30 dias sobre una linea exacta de una boleta. Se resuelve con **cambio por otro igual**; nunca se devuelve dinero.
+
+| Columna | Tipo o dominio | ¿NULL? | Por defecto | Descripción | ¿Por qué puede ser NULL? |
+|---|---|---|---|---|---|
+| `ID_RECLAMO` | INTEGER | No |  | Numero del reclamo (automatico) |  |
+| `ID_VENTA` | INTEGER | No |  | Boleta reclamada (con `ID_PRODUCTO` forma la llave foranea compuesta) |  |
+| `ID_PRODUCTO` | INTEGER | No |  | Producto reclamado, de esa misma boleta |  |
+| `FALLA_REPORTADA` | VARCHAR(300) | No |  | Lo que cuenta el cliente |  |
+| `ID_USUARIO_RECIBE` | INTEGER | No |  | Quien recibe el reclamo en el mostrador |  |
+| `ID_TECNICO` | INTEGER | Sí |  | Tecnico que diagnostica | Se asigna al diagnosticar (`CHK_RECLAMO_GARANTIA_ESTADO`) |
+| `DIAGNOSTICO` | VARCHAR(500) | Sí |  | Lo que encontro el tecnico | Vacio mientras esta `RECIBIDO` |
+| `ESTADO` | `D_ESTADO_GARANTIA` (VARCHAR(9)) | No | 'RECIBIDO' | RECIBIDO, PROCEDE, RECHAZADO o CAMBIADO |  |
+| `MOTIVO_RECHAZO` | `D_MOTIVO_RECHAZO` (VARCHAR(14)) | Sí |  | MAL_USO, SIN_FALLA, FUERA_DE_PLAZO o SIN_GARANTIA | Solo si esta `RECHAZADO` |
+| `ID_USUARIO_AUTORIZA` | INTEGER | Sí |  | Supervisor o admin que autorizo el cambio | Solo si esta `CAMBIADO` |
+| `FECHA_RECLAMO` | `D_FECHA_HORA` | No | CURRENT_TIMESTAMP | Cuando se recibio |  |
+| `FECHA_CIERRE` | TIMESTAMP WITH TIME ZONE | Sí |  | Cuando se rechazo o se cambio | Vacio mientras esta en tramite |
+
+**Restricciones**
+
+- `PK_RECLAMO_GARANTIA` · PRIMARY KEY (ID_RECLAMO)
+- `FK_RECLAMO_GARANTIA_VENTA_PRODUCTO` · FOREIGN KEY (ID_VENTA, ID_PRODUCTO) → VENTA_PRODUCTO, **compuesta**, `ON DELETE NO ACTION ON UPDATE CASCADE`
+- `FK_RECLAMO_GARANTIA_USUARIO_RECIBE`, `_TECNICO` y `_AUTORIZA` · tres llaves hacia USUARIO
+- `CHK_RECLAMO_GARANTIA_FALLA` · la falla no puede estar vacia
+- `CHK_RECLAMO_GARANTIA_ESTADO` · dice, estado por estado, que columnas van llenas y cuales vacias
+- `CHK_RECLAMO_GARANTIA_AUTORIZA` · `ID_USUARIO_AUTORIZA IS NULL OR ID_USUARIO_AUTORIZA <> ID_TECNICO` (el tecnico no autoriza su propio cambio)
+
+**Dominios nuevos:** `D_ESTADO_GARANTIA` (`RECIBIDO`, `PROCEDE`, `RECHAZADO`, `CAMBIADO`) y `D_MOTIVO_RECHAZO` (`MAL_USO`, `SIN_FALLA`, `FUERA_DE_PLAZO`, `SIN_GARANTIA`).
+
+**Frase:** "El reclamo se ata a la linea exacta de la boleta con una llave foranea compuesta; asi no se puede reclamar algo que no se compro."
 
 ## SCHEMA_VERSION
 

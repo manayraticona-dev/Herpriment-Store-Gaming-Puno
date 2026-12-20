@@ -20,7 +20,7 @@ test('venta sin cliente: usa CLIENTE VARIOS y nunca envía el precio de la app',
   await servicio.registrar(QUIEN, { metodoPago: 'EFECTIVO', items: [{ idProducto: 3, cantidad: 1, precio: 1 }] });
   assert.deepEqual(clientes.llamadas[0], ['porDni', '00000000']);
   const crear = repo.llamadas.find(([nombre]) => nombre === 'crear');
-  assert.deepEqual(crear[2], { idCliente: 1, metodoPago: 'EFECTIVO', lineas: [{ idProducto: 3, cantidad: 1, descuento: 0 }], idAutoriza: null });
+  assert.deepEqual(crear[2], { idCliente: 1, metodoPago: 'EFECTIVO', lineas: [{ idProducto: 3, cantidad: 1, descuento: 0, probado: false }], idAutoriza: null, aceptaPolitica: false });
 });
 
 test('venta con método de pago inventado: 400 y no se guarda nada', async () => {

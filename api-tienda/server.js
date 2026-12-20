@@ -70,6 +70,7 @@ app.use('/api/v1/productos', require('./src/routes/productos'));
 app.use('/api/v1/clientes', require('./src/routes/clientes'));
 app.use('/api/v1/ventas', require('./src/routes/ventas'));
 app.use('/api/v1/pedidos-web', require('./src/routes/pedidosWeb'));
+app.use('/api/v1/garantias', require('./src/routes/garantias')); // F11: cada ruta pide su propio rol
 app.use('/api/v1/almacen', require('./src/routes/almacen')); // cada ruta pide su propio rol
 app.use('/api/v1/supervisor', require('./src/routes/supervisor'));
 
@@ -98,6 +99,8 @@ if (require.main === module) {
   app.listen(puerto, '127.0.0.1', (error) => {
     if (error) throw error;
     logger.info(`API en http://localhost:${puerto}/api/docs`);
+    // Conexiones listas antes de la primera visita (si alguna falla, se abrirá al primer uso)
+    require('./src/db').calentar().then((fallos) => fallos && logger.warn(`${fallos} pool(s) no abrieron al calentar`));
   });
 }
 

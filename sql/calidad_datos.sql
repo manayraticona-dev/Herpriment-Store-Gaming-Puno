@@ -52,7 +52,9 @@ SELECT '10 Ordenes entregadas sin fecha o sin pago', COUNT(*)
 FROM ORDEN_SERVICIO
 WHERE ESTADO = 'ENTREGADO' AND (FECHA_ENTREGA IS NULL OR METODO_PAGO IS NULL)
 UNION ALL
-SELECT '11 Stock distinto de entradas menos vendidas', COUNT(*)
+-- F11: cada cambio por garantia entrega una unidad nueva, asi que tambien resta.
+-- (La unidad fallada vuelve al proveedor, no al stock.)
+SELECT '11 Stock distinto de entradas menos vendidas y cambios', COUNT(*)
 FROM PRODUCTO P
 WHERE P.STOCK <>
   COALESCE((SELECT SUM(E.CANTIDAD) FROM ENTRADA_INVENTARIO E
@@ -60,6 +62,8 @@ WHERE P.STOCK <>
   - COALESCE((SELECT SUM(D.CANTIDAD) FROM VENTA_PRODUCTO D
               INNER JOIN VENTA V ON V.ID_VENTA = D.ID_VENTA
               WHERE D.ID_PRODUCTO = P.ID_PRODUCTO AND V.ESTADO = 'EMITIDA'), 0)
+  - COALESCE((SELECT COUNT(*) FROM RECLAMO_GARANTIA R
+              WHERE R.ID_PRODUCTO = P.ID_PRODUCTO AND R.ESTADO = 'CAMBIADO'), 0)
 UNION ALL
 SELECT '12 Subtotales negativos o en cero', COUNT(*)
 FROM VENTA_PRODUCTO

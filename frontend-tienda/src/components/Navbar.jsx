@@ -1,21 +1,21 @@
 // QUÉ HACE: menú superior con botones de icono. Muestra las opciones según el rol.
 // POR QUÉ ASÍ: esconder botones es comodidad; la seguridad real está en el backend.
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { Boxes, Building2, ChartColumn, ClipboardCheck, Gamepad2, Hammer, House, LayoutGrid, LogIn, LogOut, Package, Receipt, ShieldCheck, ShoppingCart, Truck, User, UserPlus, Users, Wallet, Wrench } from 'lucide-react'
+import { Boxes, Building2, ChartColumn, ClipboardCheck, Gamepad2, Hammer, House, LayoutGrid, LogIn, LogOut, Package, RotateCcw, Receipt, ShieldCheck, ShoppingCart, Truck, User, UserPlus, Users, Wallet, Wrench } from 'lucide-react'
 import { useSesion } from '../contexto/SesionContext'
 import { useCarrito } from '../contexto/CarritoContext'
 import Mascota from './Mascota'
 import Ajustes from './Ajustes'
 
 // [ruta, texto, icono, color del botón]
-const TRABAJO = [['/trabajo/caja', 'Caja', Wallet, '#1f9d55'], ['/trabajo/ventas', 'Ventas', Receipt, '#2f6fe4'], ['/trabajo/pedidos', 'Pedidos', Package, '#e8730c'], ['/trabajo/taller', 'Taller', Hammer, '#8a4fd3'], ['/trabajo/stock', 'Stock', Boxes, '#0b8a83']]
+const TRABAJO = [['/trabajo/caja', 'Caja', Wallet, '#1f9d55'], ['/trabajo/ventas', 'Ventas', Receipt, '#2f6fe4'], ['/trabajo/pedidos', 'Pedidos', Package, '#e8730c'], ['/trabajo/taller', 'Taller', Hammer, '#8a4fd3'], ['/trabajo/garantias', 'Garantía', RotateCcw, '#c2410c'], ['/trabajo/stock', 'Stock', Boxes, '#0b8a83']]
 
 const MENU = {
   CLIENTE: [['/mi-cuenta', 'Mi cuenta', User, '#8a4fd3']],
   VENDEDOR: TRABAJO,
   SUPERVISOR: [['/supervisor', 'Panel', ClipboardCheck, '#d4202f'], ...TRABAJO],
   ALMACENERO: [['/almacen/entradas', 'Entradas', Truck, '#e8730c'], ['/trabajo/stock', 'Stock', Boxes, '#0b8a83']],
-  TECNICO: [['/trabajo/taller', 'Taller', Hammer, '#8a4fd3'], ['/trabajo/stock', 'Stock', Boxes, '#0b8a83']],
+  TECNICO: [['/trabajo/taller', 'Taller', Hammer, '#8a4fd3'], ['/trabajo/garantias', 'Garantía', RotateCcw, '#c2410c'], ['/trabajo/stock', 'Stock', Boxes, '#0b8a83']],
   ADMIN: [['/admin/reportes', 'Reportes', ChartColumn, '#d4202f'], ['/admin/productos', 'Productos', Gamepad2, '#2f6fe4'], ['/almacen/entradas', 'Entradas', Truck, '#e8730c'],
     ['/admin/proveedores', 'Proveed.', Building2, '#0b8a83'], ['/admin/usuarios', 'Usuarios', Users, '#8a4fd3'], ['/admin/auditoria', 'Auditoría', ShieldCheck, '#1f9d55'], ...TRABAJO],
 }

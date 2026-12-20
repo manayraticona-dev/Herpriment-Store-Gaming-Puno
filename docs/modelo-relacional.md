@@ -3,7 +3,9 @@
 Cómo leerlo: **PK** = llave primaria (en negrita), `FK→TABLA` = llave foránea, `UQ` = no se repite.
 El dibujo está en [MER.md](MER.md) y el detalle de cada columna en [diccionario-datos.md](diccionario-datos.md).
 
-## Tablas del negocio (14)
+## Tablas del negocio (15 con la F11)
+
+> **v1.2 (F11):** `VENTA` suma `ACEPTA_POLITICA`, `VENTA_PRODUCTO` suma `PROBADO` y aparece la tabla `RECLAMO_GARANTIA`. Las columnas de la F10 (`EN_PRUEBA_HASTA`, `ID_USUARIO_AUTORIZA_ANULACION`, `ID_USUARIO_AUTORIZA`, `UBICACION`) se documentan completas en la F14.
 
 ```
 USUARIO (PK ID_USUARIO, UQ NOMBRE_USUARIO, HASH_CLAVE, ROL, NOMBRE_COMPLETO, SECRETO_TOTP,
@@ -47,6 +49,11 @@ ORDEN_SERVICIO (PK ID_ORDEN, ID_EQUIPO FK→EQUIPO, ID_TECNICO FK→USUARIO,
 ORDEN_SERVICIO_TIPO_SERVICIO (PK (ID_ORDEN FK→ORDEN_SERVICIO,
                               ID_TIPO_SERVICIO FK→TIPO_SERVICIO), PRECIO_COBRADO, OBSERVACION)
 
+RECLAMO_GARANTIA (PK ID_RECLAMO, (ID_VENTA, ID_PRODUCTO) FK→VENTA_PRODUCTO, FALLA_REPORTADA,
+                  ID_USUARIO_RECIBE FK→USUARIO, ID_TECNICO FK→USUARIO, DIAGNOSTICO, ESTADO,
+                  MOTIVO_RECHAZO, ID_USUARIO_AUTORIZA FK→USUARIO, FECHA_RECLAMO, FECHA_CIERRE)
+                  F11: llave foránea compuesta; los días de garantía se calculan en la vista
+
 AUDITORIA (PK ID_AUDITORIA, TABLA_AFECTADA, OPERACION, ID_REGISTRO, VALOR_ANTERIOR, VALOR_NUEVO,
            ID_USUARIO_APP, IP_ORIGEN, IP_CONEXION, USUARIO_BD, FECHA)
            sin FK a propósito
@@ -65,6 +72,8 @@ Tablas técnicas (no van en el MER): `SCHEMA_VERSION` y `AUDITORIA_HISTORICO`.
 | VENTA – PRODUCTO | N a M | Tabla `VENTA_PRODUCTO` con PK compuesta |
 | PEDIDO_WEB – PRODUCTO | N a M | Tabla `PEDIDO_WEB_PRODUCTO` con PK compuesta |
 | ORDEN_SERVICIO – TIPO_SERVICIO | N a M | Tabla `ORDEN_SERVICIO_TIPO_SERVICIO` con PK compuesta |
+| VENTA_PRODUCTO – RECLAMO_GARANTIA | 1 a N | **FK compuesta**: `(ID_VENTA, ID_PRODUCTO)` pasa al reclamo (F11) |
+| USUARIO – RECLAMO_GARANTIA | 1 a N, tres veces | `ID_USUARIO_RECIBE`, `ID_TECNICO` e `ID_USUARIO_AUTORIZA` (F11) |
 
 **Llaves foráneas:** todas con `ON DELETE NO ACTION ON UPDATE CASCADE`: nada vendido se borra (se anula o se desactiva).
 

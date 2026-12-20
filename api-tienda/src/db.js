@@ -69,9 +69,17 @@ async function conTransaccion(pool, { idUsuario = null, ip = null }, trabajo) {
   }
 }
 
+// Abre una conexión de cada pool al arrancar. Sin esto, la PRIMERA consulta de cada usuario
+// de Firebird tarda varios segundos (conectar y cifrar) y la persona que la pide ve la pantalla lenta.
+// CÓMO EXPLICARLO: "calentar el motor: la primera conexión se paga al arrancar, no cuando entra el cliente".
+async function calentar() {
+  const resultados = await Promise.allSettled(Object.values(pools).map((pool) => consultar(pool, 'SELECT 1 FROM RDB$DATABASE')));
+  return resultados.filter((r) => r.status === 'rejected').length; // cuántos pools no abrieron
+}
+
 // Cierra los pools (para apagar la app y para las pruebas)
 async function cerrar() {
   await Promise.all(Object.values(pools).map((pool) => pool.destroyAsync()));
 }
 
-module.exports = { pools, consultar, ejecutar, conTransaccion, cerrar };
+module.exports = { pools, consultar, ejecutar, conTransaccion, cerrar, calentar };

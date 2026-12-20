@@ -33,6 +33,22 @@ Las 20 pasaron en una **copia desechable** de la base, ejecutadas por Claude (as
 | E2E-19 | Entradas → ingresar 2 unidades | El stock sube en 2 | ✅ |
 | E2E-20 | Reportes y luego Auditoría | Cargan; aparece el cambio de E2E-19 o E2E-12 con antes y después | ✅ |
 
+## F11: prueba al entregar y garantías (20/12/2026)
+
+Hechas en el navegador con la web y la API reales. Capturas: `evidencias/f11_07.png` a `f11_10.png`; las de la base, `f11_01.png` a `f11_06.png`.
+
+| ID | Pasos | Debe pasar | Resultado |
+|---|---|---|---|
+| E2E-21 | Caja → agregar un mando → Confirmar venta | Sale la ventana "Antes de cobrar" con una casilla "Probado" por el mando y la política; "Cobrar" está apagado | ✅ |
+| E2E-22 | Marcar las dos casillas y cobrar | Boleta emitida (B001-00005233 y B001-00005234) con el texto de la política al pie | ✅ |
+| E2E-23 | Garantía → elegir la boleta → recibir el reclamo | Reclamo `RECIBIDO`; solo se pueden reclamar productos nuevos y físicos | ✅ |
+| E2E-24 | Entrar como técnico → Diagnosticar → "Sí procede" | Estado `PROCEDE`; el técnico no ve el botón de autorizar | ✅ |
+| E2E-25 | Entrar como supervisor → Autorizar cambio con la clave de otra persona | Estado `CAMBIADO` y el stock del producto baja en 1 | ✅ |
+| E2E-26 | `calidad_datos.sql` | Todas las filas dan 0 con la fórmula nueva de stock | ✅ |
+| E2E-27 | Panel del supervisor | Muestra "Garantías por autorizar" (0 cuando no hay) | ✅ |
+
+**Sin probar a mano:** el reclamo de un producto usado, el de 31 días y el rechazo con motivo se comprobaron en `isql` (`f11_01` a `f11_06`), no en pantalla. Pruebas unitarias: 59 de 59 en verde.
+
 ## Otras comprobaciones (`FUN-03`)
 
 | ID | Pasos | Debe pasar | Resultado |

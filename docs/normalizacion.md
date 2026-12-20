@@ -24,6 +24,10 @@ Aplica a `VENTA_PRODUCTO`, `PEDIDO_WEB_PRODUCTO` y `ORDEN_SERVICIO_TIPO_SERVICIO
 | `USUARIO` no repite el nombre del comprador | Habría que cambiarlo en dos tablas |
 | `ENTRADA_INVENTARIO` no tiene cabecera con comprobante repetido | El mismo comprobante se escribiría en varias filas |
 | `EQUIPO` está separado de la orden (número de serie → modelo) | El modelo se repetiría en cada reparación |
+| `RECLAMO_GARANTIA` no repite al cliente ni al producto: salen de la línea de la boleta (F11) | El reclamo podría decir un cliente y la boleta otro |
+| Los días de garantía restantes se calculan en la vista `V_RECLAMO_GARANTIA` (30 − días desde la venta) | El número quedaría viejo al día siguiente |
+
+**2FN (F11):** `RECLAMO_GARANTIA` tiene llave simple (`ID_RECLAMO`), así que no hay dependencias parciales. Su llave foránea es compuesta, pero eso no la vuelve llave compuesta.
 
 ## Desnormalización: ninguna
 

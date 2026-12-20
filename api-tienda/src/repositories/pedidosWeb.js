@@ -10,8 +10,9 @@ const porId = (id) => uno(pools.interna, 'SELECT * FROM V_BANDEJA_PEDIDOS WHERE 
 
 const detalle = (id) => consultar(pools.interna, 'SELECT * FROM V_MIS_DETALLES_PEDIDO WHERE ID_PEDIDO = ? ORDER BY NOMBRE', [id]);
 
-const convertir = (quien, id, metodoPago) => conTransaccion(pools.interna, quien, (tx) => ejecutar(
-  tx, 'EXECUTE PROCEDURE SP_CONVERTIR_PEDIDO_EN_VENTA(?, ?)', [id, metodoPago],
+// F11: la ventana al cobrar manda la política y un solo "probado" para todas las consolas y mandos
+const convertir = (quien, id, metodoPago, aceptaPolitica = false, probado = false) => conTransaccion(pools.interna, quien, (tx) => ejecutar(
+  tx, 'EXECUTE PROCEDURE SP_CONVERTIR_PEDIDO_EN_VENTA(?, ?, ?, ?)', [id, metodoPago, aceptaPolitica, probado],
 ));
 
 const cancelar = (quien, id, motivo) => conTransaccion(pools.interna, quien, (tx) => ejecutar(

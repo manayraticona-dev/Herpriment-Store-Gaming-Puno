@@ -14,7 +14,7 @@ module.exports = function crearServicioPedidosWeb(repo = require('../repositorie
   async function convertir(quien, id, cuerpo) {
     const metodoPago = opcion(cuerpo.metodoPago, 'metodoPago', LISTAS.pagos);
     const pedido = await detalle(id);
-    return repo.convertir(quien, pedido.id_pedido, metodoPago);
+    return repo.convertir(quien, pedido.id_pedido, metodoPago, cuerpo.aceptaPolitica === true, cuerpo.probado === true);
   }
 
   async function cancelar(quien, id, cuerpo) {

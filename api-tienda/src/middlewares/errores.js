@@ -25,6 +25,10 @@ const EXCEPCIONES = {
   E_DESCUENTO_REQUIERE_AUTORIZACION: [403, 'Un descuento mayor al 10% necesita la clave de un supervisor'],
   E_EN_PERIODO_PRUEBA: [403, 'Un trabajador en período de prueba no puede dar descuentos'],
   E_ANULACION_FUERA_DE_DIA: [409, 'Solo se pueden anular ventas del mismo día'],
+  E_PRUEBA_REQUERIDA: [409, 'Las consolas y los mandos deben probarse frente al cliente antes de venderlos'],
+  E_POLITICA_NO_ACEPTADA: [409, 'El cliente debe aceptar la política: no se aceptan devoluciones'],
+  E_GARANTIA_NO_APLICA: [409, 'Este producto no tiene garantía: solo aplica a productos nuevos y físicos de una venta vigente'],
+  E_GARANTIA_VENCIDA: [409, 'La garantía de 30 días ya venció'],
 };
 
 // Errores propios de Firebird, reconocidos por su texto

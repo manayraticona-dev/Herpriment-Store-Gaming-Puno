@@ -1,4 +1,5 @@
 // QUÉ HACE: venta en mostrador: cliente, productos, descuento, total y boleta.
+// F11: al cobrar sale la ventana "Antes de cobrar" (prueba frente al cliente y política); el carrito no cambia.
 // Descuento: hasta 10% libre · de 10% a 20% pide la clave del supervisor · más de 20% no se puede (A3).
 // POR QUÉ ASÍ: envía producto, cantidad y descuento; nunca precios (SEC-02). Es todo o nada (BD-PER-03).
 // CÓMO EXPLICARLO: "si no hay stock de una línea, no se guarda ni la boleta".
@@ -12,6 +13,7 @@ import Alerta from '../../components/Alerta'
 import AutorizacionSupervisor from '../../components/AutorizacionSupervisor'
 import Boleta from '../../components/Boleta'
 import BuscarCliente from '../../components/BuscarCliente'
+import ConfirmarEntrega from '../../components/ConfirmarEntrega'
 import Tabla from '../../components/Tabla'
 
 // Aviso bajo el descuento de cada línea
@@ -29,6 +31,8 @@ export default function Caja() {
   const [venta, setVenta] = useState(null)
   const [numeroVenta, setNumeroVenta] = useState(0) // limpia el buscador de cliente
   const [llamando, setLlamando] = useState(false) // true = se muestra la ventana del supervisor
+  const [entrega, setEntrega] = useState(false) // true = se muestra la ventana "Antes de cobrar"
+  const [datosEntrega, setDatosEntrega] = useState(null) // lo que marcó la ventana, mientras se espera al supervisor
   const { error, ocupado, ejecutar } = useAccion()
   const resultados = useDatos(texto.trim() ? `/productos${consulta({ busqueda: texto.trim(), limite: 8 })}` : null)
   const buscador = useRef(null)
@@ -52,27 +56,42 @@ export default function Caja() {
 
   function agregar(p) {
     if (lineas.some((l) => l.idProducto === p.id_producto)) return
-    setLineas([...lineas, { idProducto: p.id_producto, nombre: p.nombre, precio: p.precio_final, stock: p.stock, cantidad: 1, descuento: 0 }])
+    setLineas([...lineas, { idProducto: p.id_producto, nombre: p.nombre, precio: p.precio_final, stock: p.stock, cantidad: 1, descuento: 0, categoria: p.categoria }])
     setTexto('')
     setVenta(null)
   }
 
   const editar = (id, campo, valor) => setLineas(lineas.map((l) => (l.idProducto === id ? { ...l, [campo]: Number(valor) } : l)))
 
+  // Consolas y mandos del carrito: cada uno necesita su casilla "Probado frente al cliente"
+  const aProbar = lineas.filter((l) => ['CONSOLA', 'MANDO'].includes(l.categoria)).map((l) => ({ id: l.idProducto, nombre: l.nombre }))
+
   // autorizacion = { usuario, clave } del supervisor; solo existe si algún descuento pasa del 10%
-  const confirmar = (autorizacion) => ejecutar(async () => {
-    const items = lineas.map(({ idProducto, cantidad, descuento }) => ({ idProducto, cantidad, descuento }))
-    const cuerpo = { idCliente: cliente?.id_cliente, metodoPago, items, autorizacion }
+  // datos = lo que marcó la ventana "Antes de cobrar": { probados, aceptaPolitica }
+  const confirmar = (autorizacion, datos) => ejecutar(async () => {
+    const items = lineas.map(({ idProducto, cantidad, descuento }) => ({ idProducto, cantidad, descuento, probado: Boolean(datos.probados[idProducto]) }))
+    const cuerpo = { idCliente: cliente?.id_cliente, metodoPago, items, autorizacion, aceptaPolitica: datos.aceptaPolitica }
     setVenta(await pedir('/ventas', { metodo: 'POST', cuerpo }))
     setLlamando(false)
+    setEntrega(false)
+    setDatosEntrega(null)
     setLineas([])
     setCliente(null)
     setNumeroVenta(numeroVenta + 1)
     window.scrollTo(0, 0)
   })
 
-  // Si hay un descuento de 10% a 20%, primero se llama al supervisor
-  const alCobrar = () => (pideSupervisor ? setLlamando(true) : confirmar())
+  // Siempre se abre primero la ventana de la prueba y la política
+  const alCobrar = () => setEntrega(true)
+
+  // Con la ventana ya llena: si hay descuento de 10% a 20%, ahora se llama al supervisor
+  function alConfirmarEntrega(datos) {
+    if (!pideSupervisor) return confirmar(undefined, datos)
+    setDatosEntrega(datos)
+    setEntrega(false)
+    setLlamando(true)
+    return undefined
+  }
 
   const numero = (l, campo, propiedades) => (
     <input type="number" aria-label={`${campo} de ${l.nombre}`} className="w-24" value={l[campo]} onChange={(e) => editar(l.idProducto, campo, e.target.value)} {...propiedades} />
@@ -130,10 +149,18 @@ export default function Caja() {
           motivo="Hay un descuento mayor al 10%. Necesita la clave de un supervisor."
           error={error}
           ocupado={ocupado}
-          alAutorizar={confirmar}
-          alCancelar={() => setLlamando(false)}
+          alAutorizar={(autorizacion) => confirmar(autorizacion, datosEntrega)}
+          alCancelar={() => { setLlamando(false); setDatosEntrega(null) }}
         />
       )}
+      <ConfirmarEntrega
+        abierta={entrega}
+        productos={aProbar}
+        error={error}
+        ocupado={ocupado}
+        alConfirmar={alConfirmarEntrega}
+        alCancelar={() => setEntrega(false)}
+      />
     </div>
   )
 }

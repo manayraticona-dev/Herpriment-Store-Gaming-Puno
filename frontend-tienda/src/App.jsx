@@ -23,6 +23,7 @@ const MiCuenta = lazy(() => import('./pages/cuenta/MiCuenta'))
 const Caja = lazy(() => import('./pages/trabajo/Caja'))
 const Ventas = lazy(() => import('./pages/trabajo/Ventas'))
 const PedidosWeb = lazy(() => import('./pages/trabajo/PedidosWeb'))
+const Garantias = lazy(() => import('./pages/trabajo/Garantias'))
 const Taller = lazy(() => import('./pages/trabajo/Taller'))
 const Stock = lazy(() => import('./pages/trabajo/Stock'))
 const Usuarios = lazy(() => import('./pages/admin/Usuarios'))
@@ -62,6 +63,7 @@ export default function App() {
             </Route>
             <Route element={<RutaProtegida roles={['VENDEDOR', 'SUPERVISOR', 'TECNICO', 'ADMIN']} />}>
               <Route path="/trabajo/taller" element={<Taller />} />
+              <Route path="/trabajo/garantias" element={<Garantias />} />
             </Route>
             <Route element={<RutaProtegida roles={['VENDEDOR', 'SUPERVISOR', 'ALMACENERO', 'TECNICO', 'ADMIN']} />}>
               <Route path="/trabajo/stock" element={<Stock />} />

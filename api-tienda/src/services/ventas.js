@@ -19,12 +19,14 @@ module.exports = function crearServicioVentas(
   }
 
   async function registrar(quien, cuerpo) {
-    const items = lineas(cuerpo.items);
+    // F11: "probado" por línea y la política aceptada; la base lo vuelve a exigir
+    const items = lineas(cuerpo.items).map((l, i) => ({ ...l, probado: cuerpo.items[i].probado === true }));
+    const aceptaPolitica = cuerpo.aceptaPolitica === true;
     const metodoPago = opcion(cuerpo.metodoPago, 'metodoPago', LISTAS.pagos);
     let idCliente = cuerpo.idCliente ? esId(cuerpo.idCliente, 'idCliente') : null;
     idCliente ??= (await clientes.porDni(DNI_VARIOS)).id_cliente;
     const idAutoriza = await autorizarDescuentos(quien, items, cuerpo.autorizacion);
-    return detalle(await repo.crear(quien, { idCliente, metodoPago, lineas: items, idAutoriza }));
+    return detalle(await repo.crear(quien, { idCliente, metodoPago, lineas: items, idAutoriza, aceptaPolitica }));
   }
 
   // A3: hasta 10% libre · de 10% a 20% pide supervisor · más de 20% nunca.

@@ -21,6 +21,10 @@ erDiagram
     VENTA ||--|{ VENTA_PRODUCTO : contiene
     PRODUCTO ||--o{ VENTA_PRODUCTO : "se vende en"
     USUARIO |o--o{ VENTA_PRODUCTO : USUARIO_VENTA_PRODUCTO_AUTORIZA
+    VENTA_PRODUCTO ||--o{ RECLAMO_GARANTIA : VENTA_PRODUCTO_RECLAMO_GARANTIA
+    USUARIO ||--o{ RECLAMO_GARANTIA : USUARIO_RECLAMO_RECIBE
+    USUARIO |o--o{ RECLAMO_GARANTIA : USUARIO_RECLAMO_TECNICO
+    USUARIO |o--o{ RECLAMO_GARANTIA : USUARIO_RECLAMO_AUTORIZA
     CLIENTE ||--o{ PEDIDO_WEB : hace
     VENTA |o--o| PEDIDO_WEB : "nace de"
     USUARIO |o--o{ PEDIDO_WEB : cierra
@@ -104,6 +108,7 @@ erDiagram
         VARCHAR MOTIVO_ANULACION
         INTEGER ID_USUARIO_ANULA FK
         INTEGER ID_USUARIO_AUTORIZA_ANULACION FK
+        D_BOOLEANO ACEPTA_POLITICA
     }
     VENTA_PRODUCTO {
         INTEGER ID_VENTA PK, FK
@@ -113,6 +118,21 @@ erDiagram
         D_MONEDA DESCUENTO
         CALCULADO SUBTOTAL
         INTEGER ID_USUARIO_AUTORIZA FK
+        D_BOOLEANO PROBADO
+    }
+    RECLAMO_GARANTIA {
+        INTEGER ID_RECLAMO PK
+        INTEGER ID_VENTA FK
+        INTEGER ID_PRODUCTO FK
+        VARCHAR FALLA_REPORTADA
+        INTEGER ID_USUARIO_RECIBE FK
+        INTEGER ID_TECNICO FK
+        VARCHAR DIAGNOSTICO
+        D_ESTADO_GARANTIA ESTADO
+        D_MOTIVO_RECHAZO MOTIVO_RECHAZO
+        INTEGER ID_USUARIO_AUTORIZA FK
+        D_FECHA_HORA FECHA_RECLAMO
+        TIMESTAMP_TZ FECHA_CIERRE
     }
     PEDIDO_WEB {
         INTEGER ID_PEDIDO PK
@@ -185,5 +205,7 @@ erDiagram
 
 - **v1.1 (F10):** `D_ROL` suma `SUPERVISOR` y `ALMACENERO` (valores de `USUARIO.ROL`, no son tablas). `USUARIO.EN_PRUEBA_HASTA` marca los 30 dias de prueba. `VENTA.ID_USUARIO_AUTORIZA_ANULACION` y `VENTA_PRODUCTO.ID_USUARIO_AUTORIZA` guardan quien aprobo una anulacion o un descuento mayor al 10 %. `PRODUCTO.UBICACION` (`TIENDA` o `ALMACEN`).
 - `MER.png` y `MER.drawio` (notacion Chen) ya incluyen lo de la F10: rombos `USUARIO_VENTA_AUTORIZA` y `USUARIO_VENTA_PRODUCTO_AUTORIZA`, y los ovalos `EN_PRUEBA_HASTA` y `UBICACION`. `USUARIO_VENTA_PRODUCTO_AUTORIZA` une a `USUARIO` con la relacion `VENTA_PRODUCTO` (que ya tiene atributos y genera tabla).
+- **v1.2 (F11):** tabla nueva `RECLAMO_GARANTIA` (garantia de 30 dias, A7), atada a la linea exacta de la boleta con una llave foranea compuesta `(ID_VENTA, ID_PRODUCTO)` hacia `VENTA_PRODUCTO`. Tres relaciones con `USUARIO`: quien recibe, el tecnico que diagnostica y el supervisor que autoriza (el CHECK exige que el que autoriza no sea el tecnico). `VENTA.ACEPTA_POLITICA` y `VENTA_PRODUCTO.PROBADO` registran la prueba frente al cliente (A6). Dominios nuevos: `D_ESTADO_GARANTIA` y `D_MOTIVO_RECHAZO`.
+- `MER.drawio` (Chen) ya incluye lo de la F11: entidad `RECLAMO_GARANTIA`, rombos `VENTA_PRODUCTO_RECLAMO_GARANTIA`, `USUARIO_RECLAMO_RECIBE`, `USUARIO_RECLAMO_TECNICO` y `USUARIO_RECLAMO_AUTORIZA`, y los ovalos `PROBADO` y `ACEPTA_POLITICA`. El PNG `MER v1.2 (con F11).png` se genero a partir de `MER.drawio` (los PNG anteriores se conservan para comparar).
 - `AUDITORIA` no tiene relaciones a proposito: el rastro sobrevive aunque se borre el registro.
 - `SCHEMA_VERSION` y `AUDITORIA_HISTORICO` son tablas tecnicas y no van en el MER.

@@ -530,7 +530,7 @@
         "tags": [
           "3. Caja (vendedor, supervisor o admin)"
         ],
-        "summary": "Registrar venta (descuento hasta 10% libre; de 10% a 20% con la clave de un supervisor; más de 20% nunca)",
+        "summary": "Registrar venta (descuento hasta 10% libre; de 10% a 20% con la clave de un supervisor; más de 20% nunca) · F11: aceptaPolitica=true obligatorio y probado=true por cada consola o mando",
         "requestBody": {
           "required": true,
           "content": {
@@ -545,13 +545,15 @@
                   {
                     "idProducto": 24,
                     "cantidad": 1,
-                    "descuento": 0
+                    "descuento": 0,
+                    "probado": true
                   }
                 ],
                 "autorizacion": {
                   "usuario": "SUPERVISOR_SOLO_SI_EL_DESCUENTO_PASA_DEL_10%",
                   "clave": "ESCRIBA_SU_CLAVE"
-                }
+                },
+                "aceptaPolitica": true
               }
             }
           }
@@ -570,7 +572,7 @@
             "description": "Sin permiso, sin token CSRF, descuento que pide supervisor o autorización no válida"
           },
           "409": {
-            "description": "Conflicto con una regla del negocio"
+            "description": "Conflicto: sin stock, consola o mando sin probar, o política no aceptada"
           }
         }
       },
@@ -843,7 +845,9 @@
                 "type": "object"
               },
               "example": {
-                "metodoPago": "YAPE_PLIN"
+                "metodoPago": "YAPE_PLIN",
+                "aceptaPolitica": true,
+                "probado": true
               }
             }
           }
@@ -2367,6 +2371,239 @@
           },
           "404": {
             "description": "No encontrado"
+          }
+        }
+      }
+    },
+    "/garantias": {
+      "get": {
+        "tags": [
+          "3. Caja (vendedor, supervisor o admin)"
+        ],
+        "summary": "Reclamos de garantía (filtro opcional ?estado=RECIBIDO|PROCEDE|RECHAZADO|CAMBIADO)",
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso, sin token CSRF o autorización no válida"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "3. Caja (vendedor, supervisor o admin)"
+        ],
+        "summary": "Recibir un reclamo: solo productos nuevos y físicos de una venta emitida, dentro de 30 días",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "idVenta": 1,
+                "idProducto": 24,
+                "falla": "No lee el disco"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso, sin token CSRF o autorización no válida"
+          },
+          "409": {
+            "description": "Regla del negocio: producto sin garantía, garantía vencida o estado incorrecto"
+          }
+        }
+      }
+    },
+    "/garantias/{id}": {
+      "get": {
+        "tags": [
+          "3. Caja (vendedor, supervisor o admin)"
+        ],
+        "summary": "Un reclamo con sus días de garantía restantes",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso, sin token CSRF o autorización no válida"
+          },
+          "404": {
+            "description": "No encontrado"
+          }
+        }
+      }
+    },
+    "/garantias/{id}/diagnostico": {
+      "patch": {
+        "tags": [
+          "3. Caja (vendedor, supervisor o admin)"
+        ],
+        "summary": "El técnico confirma si la falla es de fábrica (procede) o la rechaza con motivo",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "procede": false,
+                "diagnostico": "Golpe en la carcasa",
+                "motivoRechazo": "MAL_USO"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso, sin token CSRF o autorización no válida"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Regla del negocio: producto sin garantía, garantía vencida o estado incorrecto"
+          }
+        }
+      }
+    },
+    "/garantias/{id}/cambio": {
+      "patch": {
+        "tags": [
+          "3. Caja (vendedor, supervisor o admin)"
+        ],
+        "summary": "Cambio por otro igual: lo autoriza un supervisor o admin distinto del técnico. Nunca se devuelve dinero",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "autorizacion": {
+                  "usuario": "supervisor1",
+                  "clave": "ESCRIBA_SU_CLAVE"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso, sin token CSRF o autorización no válida"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Regla del negocio: producto sin garantía, garantía vencida o estado incorrecto"
           }
         }
       }

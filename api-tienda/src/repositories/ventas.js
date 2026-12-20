@@ -3,10 +3,11 @@ const { pools, consultar, ejecutar, conTransaccion } = require('../db');
 const { listar, uno, filtros } = require('./comun');
 
 // ACID: la boleta y todas sus líneas van en UNA transacción
-const crear = (quien, { idCliente, metodoPago, lineas, idAutoriza = null }) => conTransaccion(pools.interna, quien, async (tx) => {
-  const venta = await ejecutar(tx, 'EXECUTE PROCEDURE SP_CREAR_VENTA(?, ?)', [idCliente, metodoPago]);
+// F11: aceptaPolitica va a SP_CREAR_VENTA y "probado" va en cada línea (consolas y mandos)
+const crear = (quien, { idCliente, metodoPago, lineas, idAutoriza = null, aceptaPolitica = false }) => conTransaccion(pools.interna, quien, async (tx) => {
+  const venta = await ejecutar(tx, 'EXECUTE PROCEDURE SP_CREAR_VENTA(?, ?, ?)', [idCliente, metodoPago, aceptaPolitica]);
   for (const l of lineas) {
-    await ejecutar(tx, 'EXECUTE PROCEDURE SP_AGREGAR_DETALLE_VENTA(?, ?, ?, ?, ?)', [venta.id_venta, l.idProducto, l.cantidad, l.descuento, idAutoriza]);
+    await ejecutar(tx, 'EXECUTE PROCEDURE SP_AGREGAR_DETALLE_VENTA(?, ?, ?, ?, ?, ?)', [venta.id_venta, l.idProducto, l.cantidad, l.descuento, idAutoriza, l.probado]);
   }
   return venta.id_venta;
 });

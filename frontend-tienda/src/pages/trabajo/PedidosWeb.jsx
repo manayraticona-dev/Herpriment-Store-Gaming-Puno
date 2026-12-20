@@ -1,4 +1,5 @@
 // QUÉ HACE: bandeja de pedidos web: convertir en venta o cancelar.
+// F11: al convertir sale la ventana "Antes de cobrar" con un solo "probado" para todo el pedido.
 import { useState } from 'react'
 import { consulta, pedir } from '../../api'
 import { fecha, PAGOS, soles } from '../../formato'
@@ -7,6 +8,7 @@ import { useDatos } from '../../hooks/useDatos'
 import { Lista } from '../../components/Campo'
 import Alerta from '../../components/Alerta'
 import ConfirmarAccion from '../../components/ConfirmarAccion'
+import ConfirmarEntrega from '../../components/ConfirmarEntrega'
 import Insignia from '../../components/Insignia'
 import Paginacion from '../../components/Paginacion'
 import Tabla from '../../components/Tabla'
@@ -16,14 +18,16 @@ export default function PedidosWeb() {
   const [elegido, setElegido] = useState(null)
   const [metodoPago, setMetodoPago] = useState('EFECTIVO')
   const [boleta, setBoleta] = useState('')
+  const [entrega, setEntrega] = useState(false) // true = se muestra la ventana "Antes de cobrar"
   const lista = useDatos(`/pedidos-web${consulta(filtros)}`)
   const detalle = useDatos(elegido ? `/pedidos-web/${elegido}` : null)
   const { error, aviso, ocupado, ejecutar } = useAccion()
 
   const actualizar = () => { lista.recargar(); detalle.recargar() }
 
-  const convertir = () => ejecutar(async () => {
-    const venta = await pedir(`/pedidos-web/${elegido}/convertir`, { metodo: 'POST', cuerpo: { metodoPago } })
+  const convertir = ({ probado, aceptaPolitica }) => ejecutar(async () => {
+    const venta = await pedir(`/pedidos-web/${elegido}/convertir`, { metodo: 'POST', cuerpo: { metodoPago, probado, aceptaPolitica } })
+    setEntrega(false)
     setBoleta(`Pedido convertido en la boleta ${venta.numero_boleta} (véala en Ventas)`)
     actualizar()
   })
@@ -63,11 +67,14 @@ export default function PedidosWeb() {
           {detalle.datos.estado.trim() === 'PENDIENTE' && (
             <div className="flex flex-wrap items-end gap-2">
               <Lista etiqueta="Método de pago" opciones={PAGOS} value={metodoPago} onChange={(e) => setMetodoPago(e.target.value)} />
-              <button type="button" className="btn" disabled={ocupado} onClick={convertir}>Convertir en venta</button>
+              <button type="button" className="btn" disabled={ocupado} onClick={() => setEntrega(true)}>Convertir en venta</button>
               <ConfirmarAccion texto="Cancelar pedido" pregunta="Motivo de la cancelación:" conMotivo alConfirmar={cancelar} />
             </div>
           )}
         </div>
+      )}
+      {entrega && (
+        <ConfirmarEntrega unSoloProbado error={error} ocupado={ocupado} alConfirmar={convertir} alCancelar={() => setEntrega(false)} />
       )}
     </>
   )

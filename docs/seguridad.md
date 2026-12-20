@@ -66,7 +66,26 @@ Seis triggers anotan los cambios importantes: valor anterior y nuevo, usuario de
 
 **Frase:** "Nadie puede saltarse el registro: lo escribe la base, no la app."
 
+## 6.1 Garantías y separación de funciones (F11)
+
+Quien recibe el reclamo, quien lo diagnostica y quien autoriza el cambio son **tres personas distintas**:
+
+| Paso | Lo hace | La base lo exige con |
+|---|---|---|
+| Recibir el reclamo | VENDEDOR, SUPERVISOR o ADMIN | `SP_CREAR_RECLAMO_GARANTIA`: solo producto nuevo y físico, venta emitida y hasta 30 días |
+| Diagnosticar | TÉCNICO | `SP_DIAGNOSTICAR_GARANTIA`: `E_NO_ES_TECNICO` para otro rol |
+| Autorizar el cambio | SUPERVISOR o ADMIN, con su clave | `SP_CAMBIAR_POR_GARANTIA` y `CHK_RECLAMO_GARANTIA_AUTORIZA`: no puede ser el técnico |
+
+La clave del supervisor la verifica el backend con `scrypt` (igual que el login) y cuenta los intentos fallidos. El trigger `TR_RECLAMO_GARANTIA_AUDITORIA` deja el rastro de cada paso.
+
+**Prueba antes de entregar (A6):** consolas y mandos se prueban frente al cliente (`VENTA_PRODUCTO.PROBADO`) y el cliente acepta la política (`VENTA.ACEPTA_POLITICA`). Los exige `SP_CREAR_VENTA`; si falta algo responde `E_PRUEBA_REQUERIDA` o `E_POLITICA_NO_ACEPTADA`. La casilla de la pantalla es comodidad; la regla la pone la base.
+
+**Frase:** "Nadie se controla a sí mismo: el que recibe no diagnostica y el técnico no autoriza su propio cambio."
+
 ## 7. Límite honesto
+
+**Política de la F11:** la base no puede obligar con un `CHECK` a que toda venta nueva tenga la política aceptada, porque no distingue ventas viejas de nuevas. Hoy lo exige el procedimiento; el `CHECK` llega en la F12 con `ID_TURNO`.
+
 
 Todos los compradores comparten la llave `APP_CLIENTE`. Que cada uno vea solo lo suyo lo garantizan:
 
