@@ -14,7 +14,8 @@ const sinPistas = (linea) => ({
   id_conteo: linea.id_conteo, id_producto: linea.id_producto, codigo: linea.codigo,
   producto: linea.producto, plataforma: linea.plataforma, cantidad_contada: linea.cantidad_contada,
 });
-const sinDiferencias = (conteo) => { const { con_diferencia, ...resto } = conteo; return resto; };
+// Copia el conteo y le quita el dato de diferencia (así el linter no marca variables sin uso).
+const sinDiferencias = (conteo) => { const copia = { ...conteo }; delete copia.con_diferencia; return copia; };
 
 module.exports = function crearServicioAlmacenConteos(repo = require('../repositories/almacenConteos')) {
   // rol = el rol de quien pregunta; el supervisor y el admin ven todo
