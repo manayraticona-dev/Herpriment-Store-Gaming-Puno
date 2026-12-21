@@ -23,4 +23,12 @@ router.patch('/ordenes/:id/estado', equipo, async (req, res) => {
   res.json(await servicio.cambiarEstado(quien(req), sesion(req), req.params.id, req.body ?? {}));
 });
 
+// F13 (A11): avisar al cliente y marcar un equipo como abandonado
+router.patch('/ordenes/:id/aviso', equipo, async (req, res) => {
+  res.json(await servicio.registrarAviso(quien(req), sesion(req), req.params.id));
+});
+router.patch('/ordenes/:id/abandonar', equipo, async (req, res) => {
+  res.json(await servicio.abandonar(quien(req), sesion(req), req.params.id));
+});
+
 module.exports = router;

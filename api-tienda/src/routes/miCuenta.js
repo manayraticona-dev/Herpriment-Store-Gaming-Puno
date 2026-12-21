@@ -20,4 +20,13 @@ router.post('/pedidos', limites.pedidos, async (req, res) => {
 router.patch('/pedidos/:id/cancelar', async (req, res) => res.json(await servicio.cancelar(quien(req), req.params.id)));
 router.get('/reparaciones', async (req, res) => res.json(await servicio.reparaciones(quien(req), req.query)));
 
+// F13: eliminar la cuenta (anonimizar). Pide la contraseña otra vez y cierra la sesión.
+router.delete('/', (req, res, next) => servicio.eliminarCuenta(quien(req), req.body ?? {}).then((resultado) => {
+  req.session.destroy((error) => {
+    if (error) return next(error);
+    res.clearCookie('hs.sid');
+    return res.json(resultado);
+  });
+}, next));
+
 module.exports = router;

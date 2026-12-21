@@ -57,9 +57,19 @@ test('mfa: usuario desactivado, 401', async () => {
 
 test('registro: guarda el hash, nunca la contraseña', async () => {
   const { repo, servicio } = armar(base);
-  await servicio.registrar({ usuario: 'rosa.c', nombres: 'Rosa', apellidos: 'Cutipa', correo: 'Rosa@example.com', clave: 'segura123' }, '127.0.0.1');
+  await servicio.registrar({ usuario: 'rosa.c', nombres: 'Rosa', apellidos: 'Cutipa', correo: 'Rosa@example.com', clave: 'segura123', aceptaDatos: true }, '127.0.0.1');
   const [, datos] = repo.llamadas[0];
   assert.match(datos.hash, /^scrypt\$/);
   assert.equal(datos.clave, undefined);
   assert.equal(datos.correo, 'rosa@example.com');
+  assert.equal(datos.aceptaDatos, true);
+});
+
+// F13 (A12, Ley 29733): sin consentimiento no se crea la cuenta ni se llega a la base
+test('registro: sin aceptar el uso de datos responde 400 y no guarda nada', async () => {
+  const { repo, servicio } = armar(base);
+  const cuerpo = { usuario: 'rosa.c', nombres: 'Rosa', apellidos: 'Cutipa', correo: 'rosa@example.com', clave: 'segura123' };
+  await assert.rejects(servicio.registrar(cuerpo, '127.0.0.1'), estado(400));
+  await assert.rejects(servicio.registrar({ ...cuerpo, aceptaDatos: 'true' }, '127.0.0.1'), estado(400));
+  assert.equal(repo.llamadas.filter(([nombre]) => nombre === 'registrarCliente').length, 0);
 });

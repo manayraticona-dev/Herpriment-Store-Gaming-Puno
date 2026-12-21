@@ -28,6 +28,8 @@ UNION ALL
 SELECT '05 Clientes duplicados', COUNT(*)
 FROM (SELECT UPPER(NOMBRES) AS N, UPPER(APELLIDOS) AS A, TELEFONO
       FROM CLIENTE
+      -- F13: los anonimizados se llaman todos igual a proposito
+      WHERE ANONIMIZADO = FALSE
       GROUP BY UPPER(NOMBRES), UPPER(APELLIDOS), TELEFONO
       HAVING COUNT(*) > 1) X
 UNION ALL
@@ -52,19 +54,45 @@ SELECT '10 Ordenes entregadas sin fecha o sin pago', COUNT(*)
 FROM ORDEN_SERVICIO
 WHERE ESTADO = 'ENTREGADO' AND (FECHA_ENTREGA IS NULL OR METODO_PAGO IS NULL)
 UNION ALL
--- F11: cada cambio por garantia entrega una unidad nueva, asi que tambien resta.
--- (La unidad fallada vuelve al proveedor, no al stock.)
-SELECT '11 Stock distinto de entradas menos vendidas y cambios', COUNT(*)
+-- F12: formula completa del stock:
+--   entradas + compras de usados - vendidas - cambios por garantia + ajustes de conteos aprobados
+-- (La unidad fallada de una garantia vuelve al proveedor, no al stock. Cada compra
+--  de usado suma 1. El ajuste de un conteo aprobado es la suma de sus DIFERENCIAS.)
+SELECT '11 Stock distinto de entradas + usados - vendidas - cambios + ajustes', COUNT(*)
 FROM PRODUCTO P
 WHERE P.STOCK <>
   COALESCE((SELECT SUM(E.CANTIDAD) FROM ENTRADA_INVENTARIO E
             WHERE E.ID_PRODUCTO = P.ID_PRODUCTO), 0)
+  + COALESCE((SELECT COUNT(*) FROM COMPRA_USADO U
+              WHERE U.ID_PRODUCTO = P.ID_PRODUCTO), 0)
   - COALESCE((SELECT SUM(D.CANTIDAD) FROM VENTA_PRODUCTO D
               INNER JOIN VENTA V ON V.ID_VENTA = D.ID_VENTA
               WHERE D.ID_PRODUCTO = P.ID_PRODUCTO AND V.ESTADO = 'EMITIDA'), 0)
   - COALESCE((SELECT COUNT(*) FROM RECLAMO_GARANTIA R
               WHERE R.ID_PRODUCTO = P.ID_PRODUCTO AND R.ESTADO = 'CAMBIADO'), 0)
+  + COALESCE((SELECT SUM(L.DIFERENCIA) FROM CONTEO_INVENTARIO_PRODUCTO L
+              INNER JOIN CONTEO_INVENTARIO C ON C.ID_CONTEO = L.ID_CONTEO
+              WHERE L.ID_PRODUCTO = P.ID_PRODUCTO AND C.ESTADO = 'APROBADO'), 0)
 UNION ALL
 SELECT '12 Subtotales negativos o en cero', COUNT(*)
 FROM VENTA_PRODUCTO
-WHERE SUBTOTAL <= 0;
+WHERE SUBTOTAL <= 0
+UNION ALL
+-- F13: ordenes en espera (LISTO) o abandonadas sin su fecha de LISTO, o abandonadas sin aviso
+SELECT '13 Ordenes LISTO o ABANDONADO sin fecha o sin aviso', COUNT(*)
+FROM ORDEN_SERVICIO
+WHERE (ESTADO IN ('LISTO', 'ABANDONADO') AND FECHA_LISTO IS NULL)
+   OR (ESTADO = 'ABANDONADO' AND FECHA_ULTIMO_AVISO IS NULL)
+UNION ALL
+-- F13: un cliente anonimizado no puede conservar ningun dato personal
+SELECT '14 Clientes anonimizados con datos personales', COUNT(*)
+FROM CLIENTE
+WHERE ANONIMIZADO = TRUE
+  AND (DNI IS NOT NULL OR TELEFONO IS NOT NULL OR EMAIL IS NOT NULL
+       OR NOMBRES <> 'ANONIMIZADO' OR APELLIDOS <> 'ANONIMIZADO')
+UNION ALL
+-- F13: cuentas web de clientes anonimizados que siguen activas
+SELECT '15 Cuentas anonimizadas todavia activas', COUNT(*)
+FROM CLIENTE C
+INNER JOIN USUARIO U ON U.ID_USUARIO = C.ID_USUARIO
+WHERE C.ANONIMIZADO = TRUE AND U.ACTIVO = TRUE;

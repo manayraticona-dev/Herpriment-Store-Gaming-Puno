@@ -95,7 +95,7 @@ const LISTAS = {
   pagos: ['EFECTIVO', 'TARJETA', 'YAPE_PLIN', 'TRANSFERENCIA'],
   estadosVenta: ['EMITIDA', 'ANULADA'],
   estadosPedido: ['PENDIENTE', 'CONVERTIDO', 'CANCELADO'],
-  estadosOrden: ['RECIBIDO', 'DIAGNOSTICADO', 'EN_PROCESO', 'LISTO', 'ENTREGADO', 'CANCELADO'],
+  estadosOrden: ['RECIBIDO', 'DIAGNOSTICADO', 'EN_PROCESO', 'LISTO', 'ENTREGADO', 'CANCELADO', 'ABANDONADO'],
 };
 
 module.exports = { ErrorApi, texto, entero, decimal, opcion, esId, lineas, pagina, LISTAS };

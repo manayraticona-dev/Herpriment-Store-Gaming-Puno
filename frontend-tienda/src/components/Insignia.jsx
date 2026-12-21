@@ -8,6 +8,7 @@ const COLORES = {
   CONVERTIDO: 'bg-green-100 text-green-800', EMITIDA: 'bg-green-100 text-green-800',
   ENTREGADO: 'bg-green-100 text-green-800', LISTO: 'bg-teal-100 text-teal-800',
   CANCELADO: 'bg-red-100 text-red-800', ANULADA: 'bg-red-100 text-red-800',
+  ABANDONADO: 'bg-orange-100 text-orange-800',
 }
 
 export default function Insignia({ valor, texto }) {

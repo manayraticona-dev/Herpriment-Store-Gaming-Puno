@@ -49,6 +49,55 @@ Hechas en el navegador con la web y la API reales. Capturas: `evidencias/f11_07.
 
 **Sin probar a mano:** el reclamo de un producto usado, el de 31 días y el rechazo con motivo se comprobaron en `isql` (`f11_01` a `f11_06`), no en pantalla. Pruebas unitarias: 59 de 59 en verde.
 
+## F12: caja, conteo y usados (20/12/2026)
+
+Comprobaciones en `isql` con `docs/evidencias/f12_comprobaciones.sql` (capturas `evidencias/f12_01.png` a `f12_12.png`) y en pantalla. **Estado: comprobado en `isql` el 21/12/2026 sobre la base real** (`V012` aplicada; las filas E2E-28 a E2E-34 pasaron). Las pruebas en pantalla se hicieron el mismo día (tabla de abajo). Pruebas unitarias: 68 de 68 en verde.
+
+| ID | Pasos | Debe pasar | Resultado |
+|---|---|---|---|
+| E2E-28 | Vendedor sin caja abierta → intentar cobrar | `E_CAJA_NO_ABIERTA` | ✅ (isql) |
+| E2E-29 | Mi caja → abrir con S/ 100; abrir otra vez | La segunda da `E_CAJA_YA_ABIERTA` | ✅ (isql) |
+| E2E-30 | Vender y cerrar contando S/ 10 menos | Pide observación y supervisor; con la clave de otra persona cierra | ✅ (isql) |
+| E2E-31 | Almacenero cuenta un producto con diferencia; intenta aprobar él mismo | `E_CONTEO_PROPIO`; el supervisor aprueba y el stock cambia | ✅ (isql) |
+| E2E-32 | Usados → tres compras con el mismo DNI | La tercera da `E_LIMITE_COMPRAS_USADO` | ✅ (isql) |
+| E2E-33 | Usados → serie de un equipo de otro cliente | `E_SERIE_SOSPECHOSA` | ✅ (isql) |
+| E2E-34 | `calidad_datos.sql` | Todas las filas dan 0 con la fórmula nueva (entradas + usados − vendidas − cambios + ajustes) | ✅ (isql) |
+
+
+**Hallazgo al aplicar `V012`:** el código `MAN006` ya existía (Mando Pro Switch 2) y el `INSERT` del mando usado falló sin aviso; se cambió a `MAN009`. El usado de ejemplo en la base es `CON010` (ID 45) y `MAN009` (ID 47).
+
+**En pantalla (21/12/2026, web y API reales; capturas `evidencias/f12_13.png` a `f12_19.png`):**
+
+| ID | Pasos | Debe pasar | Resultado |
+|---|---|---|---|
+| E2E-35 | Vendedor → Mi caja → abrir con S/ 100 | "Caja abierta: ya puede cobrar"; el resumen dice "Debería haber en caja S/ 100.00" y el historial muestra los turnos anteriores (`f12_13`) | ✅ |
+| E2E-36 | Vendedor → Usados → DNI 70000004, mando usado, serie, S/ 120, técnico, declaración → Registrar | "Compra registrada: el pago sale de su caja y el stock subió en 1"; aparece en el historial (`f12_14`) | ✅ |
+| E2E-37 | Almacenero → Conteo → ver el conteo 1 y empezar el conteo 2 con un producto con diferencia | Se ve el conteo, el formulario para anotar y la diferencia en rojo (`f12_15` a `f12_17`) | ✅ |
+| E2E-38 | Supervisor → Panel | Muestra "Conteos por aprobar (1)" y "Cierres de caja con diferencia" (`f12_18`) | ✅ |
+| E2E-39 | Supervisor → Revisar → Aprobar y ajustar | El conteo pasa a APROBADO con "Aprobó Rosa Condori" y el stock baja en 20 (`f12_19`) | ✅ |
+
+**Error encontrado en pantalla y corregido:** el motor devolvía el estado del conteo con un espacio al final (`'APROBADO '`), por lo que la pantalla decía "Rechazó" en un conteo aprobado y no mostraba el formulario de anotar en un conteo en curso. Se arregló en `repositories/almacenConteos.js` (se limpia el espacio) y se repitieron las capturas. Es la misma causa que ya se trataba con `.trim()` en `services/taller.js`.
+
+**Límite conocido:** el sistema no impide pagar un usado con más dinero del que hay en la caja (en la prueba, S/ 120 con S/ 100 de sencillo dejó el turno en −20.00).
+
+**Aviso:** desde la F12 el vendedor debe **abrir su caja** antes de vender; la prueba de integración `reglas.test.js` ya lo hace por su cuenta.
+
+## F13: ética en el taller y datos personales (21/12/2026)
+
+Comprobaciones en `isql` con `docs/evidencias/f13_comprobaciones.sql` (capturas `evidencias/f13_01.png` a `f13_14.png`) y en pantalla. Pruebas unitarias: 77 de 77 en verde. **Estado: `V013` aplicada en la base real el 21/12/2026. Las filas marcadas "(API)" se comprobaron llamando a la API real (que ejecuta los procedimientos de la base); el recorrido completo en `isql` (`f13_comprobaciones.sql`) queda opcional.** Capturas web: `f13_15` a `f13_22`.
+
+| ID | Pasos | Debe pasar | Resultado |
+|---|---|---|---|
+| E2E-40 | Recepción sin y con la declaración de propiedad (`f13_17`) | Sin ella 400; con ella guarda la orden | ✅ (API) |
+| E2E-41 | Orden a LISTO | Se llena `FECHA_LISTO` | ✅ (las órdenes LISTO existentes la tienen; `f13_18`) |
+| E2E-42 | Marcar abandonado con pocos dias, sin aviso, y como VENDEDOR | Vendedor: 403; supervisor sin aviso: 409; con aviso y 0 días: 409 | ✅ (API) |
+| E2E-43 | Registrar aviso; ver `V_ORDENES_POR_ABANDONAR`; simular 95 dias; SUPERVISOR marca abandonado | Aviso registrado (`f13_19`) y panel del supervisor (`f13_20`); el paso final a ABANDONADO exige 90 días reales | ✅ parcial (falta simular 95 días en `isql`) |
+| E2E-44 | ABANDONADO → ENTREGADO con medio de pago | Se entrega y queda en la auditoria | Pendiente (isql) |
+| E2E-45 | Registrarse sin y con la casilla de datos | Sin ella 400; con ella guarda la fecha (`f13_15`, `f13_21`) | ✅ (API y pantalla) |
+| E2E-46 | Anonimizar a un cliente con una orden abierta | `E_TIENE_PENDIENTES` | Pendiente (isql) |
+| E2E-47 | Anonimizar a un cliente con ventas (ADMIN y desde *Mi cuenta*) | Clave mala 403; clave buena elimina y cierra sesión (`f13_21`, `f13_22`). Falta ver en `isql` la ficha y la auditoría | ✅ parcial |
+| E2E-48 | `calidad_datos.sql` | Todas las filas en 0 (incluye las 3 nuevas) | Pendiente (isql) |
+
 ## Otras comprobaciones (`FUN-03`)
 
 | ID | Pasos | Debe pasar | Resultado |

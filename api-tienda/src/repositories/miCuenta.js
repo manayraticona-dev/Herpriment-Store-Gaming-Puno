@@ -25,6 +25,11 @@ const reparaciones = (idUsuario, pag) => listar(pools.cliente, {
   vista: 'V_MIS_REPARACIONES', donde: ['ID_USUARIO = ?'], params: [idUsuario], orden: 'ID_ORDEN DESC', pag,
 });
 
+// F13 (A12): "eliminar mi cuenta" = anonimizar. La base revisa que no haya nada pendiente.
+const anonimizarMiCuenta = (quien) => conTransaccion(pools.cliente, quien, (tx) => ejecutar(
+  tx, 'EXECUTE PROCEDURE SP_ANONIMIZAR_MI_CUENTA', [],
+));
+
 const completarDatos = (quien, dni, telefono) => conTransaccion(pools.cliente, quien, (tx) => ejecutar(
   tx, 'EXECUTE PROCEDURE SP_COMPLETAR_DATOS_CLIENTE(?, ?)', [dni, telefono],
 ));
@@ -42,4 +47,6 @@ const cancelarPedido = (quien, idPedido) => conTransaccion(pools.cliente, quien,
   tx, 'EXECUTE PROCEDURE SP_CANCELAR_PEDIDO_CLIENTE(?)', [idPedido],
 ));
 
-module.exports = { perfil, pedidos, pedido, detallePedido, reparaciones, completarDatos, crearPedido, cancelarPedido };
+module.exports = { perfil, pedidos, pedido, detallePedido, reparaciones, completarDatos, crearPedido, cancelarPedido,
+  anonimizarMiCuenta,
+};

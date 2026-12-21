@@ -125,7 +125,7 @@
         "tags": [
           "1. Entrar"
         ],
-        "summary": "Registro de un comprador",
+        "summary": "Registro de un comprador (exige aceptar el uso de datos personales, Ley 29733)",
         "requestBody": {
           "required": true,
           "content": {
@@ -138,7 +138,8 @@
                 "clave": "ESCRIBA_UNA_CLAVE",
                 "nombres": "Rosa",
                 "apellidos": "Cutipa",
-                "correo": "rosa@example.com"
+                "correo": "rosa@example.com",
+                "aceptaDatos": true
               }
             }
           }
@@ -1305,7 +1306,7 @@
         "tags": [
           "5. Taller"
         ],
-        "summary": "Recibir un equipo",
+        "summary": "Recibir un equipo (el cliente declara que es suyo)",
         "requestBody": {
           "required": true,
           "content": {
@@ -1317,6 +1318,7 @@
                 "idEquipo": 1,
                 "idTecnico": 4,
                 "falla": "Se calienta",
+                "declaraPropiedad": true,
                 "aceptaRiesgo": false,
                 "garantiaDias": 30,
                 "servicios": [
@@ -1547,7 +1549,7 @@
         "tags": [
           "5. Taller"
         ],
-        "summary": "Cambiar estado",
+        "summary": "Cambiar estado (LISTO guarda la fecha; ABANDONADO a ENTREGADO si el cliente vuelve)",
         "parameters": [
           {
             "name": "id",
@@ -2604,6 +2606,637 @@
           },
           "409": {
             "description": "Regla del negocio: producto sin garantía, garantía vencida o estado incorrecto"
+          }
+        }
+      }
+    },
+    "/caja/actual": {
+      "get": {
+        "tags": [
+          "3. Caja (vendedor, supervisor o admin)"
+        ],
+        "summary": "Mi caja abierta (turno) con lo esperado; { turno: null } si no hay",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso"
+          }
+        }
+      }
+    },
+    "/caja/mis-turnos": {
+      "get": {
+        "tags": [
+          "3. Caja (vendedor, supervisor o admin)"
+        ],
+        "summary": "Historial de mis turnos de caja",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso"
+          }
+        }
+      }
+    },
+    "/caja/abrir": {
+      "post": {
+        "tags": [
+          "3. Caja (vendedor, supervisor o admin)"
+        ],
+        "summary": "Abrir mi caja con el sencillo inicial (una sola abierta por persona)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "montoInicial": 50
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso, sin token CSRF o autorización no válida"
+          },
+          "409": {
+            "description": "Ya tiene una caja abierta"
+          }
+        }
+      }
+    },
+    "/caja/cerrar": {
+      "post": {
+        "tags": [
+          "3. Caja (vendedor, supervisor o admin)"
+        ],
+        "summary": "Cerrar mi caja con el efectivo contado; si la diferencia pasa de S/ 5.00 exige observación y la clave de un supervisor",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "montoContado": 250,
+                "observacion": "Faltan S/ 10",
+                "autorizacion": {
+                  "usuario": "supervisor",
+                  "clave": "..."
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto: devuelve esperado y diferencia"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso, sin token CSRF o autorización no válida"
+          },
+          "409": {
+            "description": "No hay caja abierta"
+          }
+        }
+      }
+    },
+    "/usados": {
+      "get": {
+        "tags": [
+          "3. Caja (vendedor, supervisor o admin)"
+        ],
+        "summary": "Compras de equipos usados a particulares",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "3. Caja (vendedor, supervisor o admin)"
+        ],
+        "summary": "Comprar un usado: DNI, serie, declaración de procedencia y técnico que lo revisa (máximo 2 por persona en 30 días)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "idCliente": 1,
+                "idProducto": 30,
+                "numeroSerie": "SN123456",
+                "monto": 900,
+                "declaraProcedencia": true,
+                "idTecnico": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creado"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso, sin token CSRF o autorización no válida"
+          },
+          "409": {
+            "description": "Sin caja abierta, serie sospechosa o límite de compras"
+          }
+        }
+      }
+    },
+    "/usados/productos": {
+      "get": {
+        "tags": [
+          "3. Caja (vendedor, supervisor o admin)"
+        ],
+        "summary": "Productos USADO que se pueden comprar",
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso"
+          }
+        }
+      }
+    },
+    "/almacen/conteos": {
+      "get": {
+        "tags": [
+          "7. Almacén (almacenero)"
+        ],
+        "summary": "Conteos físicos (filtro opcional ?estado=EN_CURSO|APROBADO|RECHAZADO)",
+        "parameters": [
+          {
+            "name": "estado",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "7. Almacén (almacenero)"
+        ],
+        "summary": "Iniciar un conteo (solo el almacenero)",
+        "responses": {
+          "201": {
+            "description": "Creado"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso: solo el ALMACENERO cuenta"
+          }
+        }
+      }
+    },
+    "/almacen/conteos/{id}": {
+      "get": {
+        "tags": [
+          "7. Almacén (almacenero)"
+        ],
+        "summary": "Un conteo con sus líneas (sistema, contado y diferencia)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "404": {
+            "description": "No existe"
+          }
+        }
+      }
+    },
+    "/almacen/conteos/{id}/productos/{idProducto}": {
+      "put": {
+        "tags": [
+          "7. Almacén (almacenero)"
+        ],
+        "summary": "Anotar lo contado de un producto (guarda la foto del stock; si hay diferencia, el motivo es obligatorio)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "idProducto",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "cantidadContada": 3,
+                "motivo": "Una unidad rota"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso, sin token CSRF o autorización no válida"
+          },
+          "409": {
+            "description": "El conteo ya no está en curso"
+          }
+        }
+      }
+    },
+    "/almacen/conteos/{id}/resolver": {
+      "patch": {
+        "tags": [
+          "8. Supervisor"
+        ],
+        "summary": "Aprobar o rechazar un conteo (solo el supervisor, nunca quien contó). Si aprueba, el stock se ajusta",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "aprobar": true,
+                "observacion": "Conforme"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso, sin token CSRF o autorización no válida"
+          },
+          "409": {
+            "description": "El conteo ya fue resuelto"
+          }
+        }
+      }
+    },
+    "/supervisor/diferencias-caja": {
+      "get": {
+        "tags": [
+          "8. Supervisor"
+        ],
+        "summary": "Cierres de caja que no cuadraron",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso"
+          }
+        }
+      }
+    },
+    "/ordenes/{id}/aviso": {
+      "patch": {
+        "tags": [
+          "5. Taller"
+        ],
+        "summary": "Anotar que se avisó al cliente (orden LISTO)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      }
+    },
+    "/ordenes/{id}/abandonar": {
+      "patch": {
+        "tags": [
+          "5. Taller"
+        ],
+        "summary": "Marcar como abandonada (supervisor o admin; 90 días en LISTO y al menos un aviso)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "404": {
+            "description": "No encontrado"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
+          }
+        }
+      }
+    },
+    "/supervisor/por-abandonar": {
+      "get": {
+        "tags": [
+          "8. Supervisor"
+        ],
+        "summary": "Órdenes LISTO que esperan al cliente",
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "12"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso"
+          }
+        }
+      }
+    },
+    "/mi-cuenta": {
+      "delete": {
+        "tags": [
+          "4. Mi cuenta (comprador)"
+        ],
+        "summary": "Eliminar mi cuenta por anonimización (pide la contraseña; las ventas se conservan)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "clave": "ESCRIBA_SU_CLAVE"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Correcto"
+          },
+          "400": {
+            "description": "Dato inválido"
+          },
+          "401": {
+            "description": "Sin sesión"
+          },
+          "403": {
+            "description": "Sin permiso o sin token CSRF"
+          },
+          "409": {
+            "description": "Conflicto con una regla del negocio"
           }
         }
       }

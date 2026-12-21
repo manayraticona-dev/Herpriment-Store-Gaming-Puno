@@ -82,9 +82,48 @@ La clave del supervisor la verifica el backend con `scrypt` (igual que el login)
 
 **Frase:** "Nadie se controla a sí mismo: el que recibe no diagnostica y el técnico no autoriza su propio cambio."
 
+## 6.2 Caja, conteo y usados: separación de funciones (F12)
+
+| Control | Lo hace | La base lo exige con |
+|---|---|---|
+| Vender o entregar con cobro | Cajero con turno abierto | `E_CAJA_NO_ABIERTA` en `SP_CREAR_VENTA` y `SP_CAMBIAR_ESTADO_ORDEN`; `UQ_CAJA_TURNO_ABIERTO` (un turno abierto por cajero) |
+| Cerrar con diferencia mayor a S/ 5.00 | El cajero **más** otro supervisor con su clave | `E_OBSERVACION_REQUERIDA`, `E_AUTORIZACION_INVALIDA` y `CHK_CAJA_TURNO_SUPERVISA` (no firma su propia caja) |
+| Contar inventario | ALMACENERO (conteo a ciegas en la pantalla) | `SP_INICIAR_CONTEO`, `SP_REGISTRAR_CONTEO_PRODUCTO` |
+| Aprobar el ajuste de stock | SUPERVISOR o ADMIN distinto de quien contó | `E_CONTEO_PROPIO` y `CHK_CONTEO_INVENTARIO_PROPIO` |
+| Comprar un usado | VENDEDOR o SUPERVISOR con caja abierta; técnico distinto | `CHK_COMPRA_USADO_TECNICO`, `E_PROCEDENCIA_NO_DECLARADA`, `E_SERIE_SOSPECHOSA`, `E_LIMITE_COMPRAS_USADO` (2 por DNI en 30 días) |
+
+Los tres triggers (`TR_CAJA_TURNO_AUDITORIA`, `TR_CONTEO_INVENTARIO_AUDITORIA`, `TR_COMPRA_USADO_AUDITORIA`) dejan el rastro. **En cristiano:** el que maneja el dinero no se revisa a sí mismo, el que cuenta no aprueba y el que paga un usado no es quien lo revisa.
+
+**Frase:** "Cada turno cuadra solo y ninguna persona puede abrir, contar y aprobar sin que otra firme."
+
+## 6.3 Ética en el taller y datos personales (F13, `BD-SEG-03`, `BD-SEG-04`, `SEC-02`, `FUN-01`)
+
+**Ley 29733 (protección de datos personales):** la persona dueña de sus datos debe dar su consentimiento y poder pedir que los borren. **En cristiano:** al registrarse acepta el uso de sus datos (casilla obligatoria y política en `/privacidad`) y desde *Mi cuenta* puede eliminar su cuenta.
+
+| Control | Lo hace | La base lo exige con |
+|---|---|---|
+| Registrarse | El cliente marca la casilla | `E_CONSENTIMIENTO_REQUERIDO` en `SP_REGISTRAR_CLIENTE_WEB`; `CHK_CLIENTE_CONSENTIMIENTO` |
+| Recibir un equipo | Quien recepciona marca "el equipo es suyo" | `E_PROPIEDAD_NO_DECLARADA` y `CHK_ORDEN_SERVICIO_PROPIEDAD` |
+| Avisar al cliente que su equipo esta listo | VENDEDOR, SUPERVISOR o ADMIN | `SP_REGISTRAR_AVISO_ORDEN` (solo en LISTO) |
+| Marcar un equipo como abandonado | SUPERVISOR o ADMIN, con aviso y 90 dias o mas en LISTO | `E_ABANDONO_NO_PERMITIDO` y `CHK_ORDEN_SERVICIO_ABANDONO` |
+| Eliminar la cuenta | El propio cliente, con su clave otra vez | `SP_ANONIMIZAR_MI_CUENTA`; si hay pedidos, reparaciones o garantias en curso: `E_TIENE_PENDIENTES` |
+
+**Anonimizar y no borrar:** las ventas son documentos contables y deben conservarse. Por eso la ficha queda con nombres 'ANONIMIZADO', sin DNI, telefono ni correo (`CHK_CLIENTE_ANONIMO`), la cuenta se desactiva (`ACTIVO = FALSE`, clave invalida) y el usuario pasa a `anon_<id>`. En la auditoria vieja se tapa el DNI y el nombre de usuario anteriores (las filas se conservan).
+
+**Frase:** "El cliente decide sobre sus datos, pero la boleta que ya se emitio no se puede borrar: se deja sin nombre."
+
 ## 7. Límite honesto
 
-**Política de la F11:** la base no puede obligar con un `CHECK` a que toda venta nueva tenga la política aceptada, porque no distingue ventas viejas de nuevas. Hoy lo exige el procedimiento; el `CHECK` llega en la F12 con `ID_TURNO`.
+**Limites de la F13:**
+
+- Al anonimizar a un cliente se borra el DNI de quien vendio un equipo usado: se pierde el rastro antirrobo de esa compra (queda el numero de serie).
+- El cliente de mostrador no firma nada digital: `ACEPTA_DATOS` queda en FALSE; el consentimiento de mostrador seria en papel.
+- El "aviso al cliente" lo anota una persona; el sistema no envia el mensaje por si solo.
+- La anonimizacion no se puede deshacer, y el administrador la tiene en base de datos (`SP_ANONIMIZAR_CLIENTE`) pero no en pantalla.
+
+**Política de la F11 (cerrado en la F12):** antes la base no distinguía ventas viejas de nuevas y solo el procedimiento exigía la política. Con `ID_TURNO` llegó `CHK_VENTA_POLITICA`: toda venta con turno debe tener la política aceptada. Las ventas anteriores a la v1.1 (sin turno) quedan fuera por diseño.
+
+**Límite de la caja (F12):** si se anula una venta después de cerrar su turno, el esperado de ese turno cambia al recalcularse. No se bloquea; la anulación ya exige autorización y deja rastro en la auditoría.
 
 
 Todos los compradores comparten la llave `APP_CLIENTE`. Que cada uno vea solo lo suyo lo garantizan:

@@ -1,4 +1,4 @@
-// QUÉ HACE: prueba 6 reglas contra el Firebird real (solo en la laptop, usa el .env).
+// QUÉ HACE: prueba 7 reglas contra el Firebird real (solo en la laptop, usa el .env).
 // POR QUÉ ASÍ: ACID, IDOR, permisos y bloqueo no se pueden probar con dobles (ARQ-03).
 // CÓMO EXPLICARLO: "aquí no hay repositorio falso: es la app hablando con la base de verdad".
 const { test, after } = require('node:test');
@@ -8,6 +8,7 @@ const { pools, consultar, cerrar } = require('../../src/db');
 const repoVentas = require('../../src/repositories/ventas');
 const repoUsuarios = require('../../src/repositories/adminUsuarios');
 const repoEntradas = require('../../src/repositories/almacenEntradas');
+const repoCaja = require('../../src/repositories/caja');
 const servicioCuenta = require('../../src/services/miCuenta')();
 const servicioAuth = require('../../src/services/auth')();
 
@@ -22,28 +23,59 @@ const usuarioConRol = async (rol) => {
   assert.ok(fila, `No hay un usuario con rol ${rol}: cree los usuarios demo`);
   return fila;
 };
+// F12: sin caja abierta no se vende. Si la persona ya tenía una abierta se usa esa y se deja como estaba;
+// si no, se abre una para la prueba y se cierra al final (con lo esperado, así cuadra sin supervisor).
+async function conCajaAbierta(quien, trabajo) {
+  const previa = await repoCaja.actual(quien.idUsuario);
+  if (!previa) await repoCaja.abrir(quien, 0);
+  try {
+    return await trabajo();
+  } finally {
+    if (!previa) {
+      const turno = await repoCaja.actual(quien.idUsuario);
+      await repoCaja.cerrar(quien, { montoContado: turno.esperado, observacion: null, idAutoriza: null });
+    }
+  }
+}
 const contarVentas = async () => (await consultar(pools.interna, 'SELECT COUNT(*) AS N FROM V_VENTA_RESUMEN'))[0].n;
 const stockDe = async (id) => (await consultar(pools.interna,
   'SELECT STOCK FROM V_PRODUCTO_VENTA WHERE ID_PRODUCTO = ?', [id]))[0].stock;
 
 test('ACID: si la segunda línea no tiene stock, no se guarda nada', async () => {
   const vendedor = await usuarioConRol('VENDEDOR');
+  const quien = { idUsuario: vendedor.id_usuario, ip: IP };
   const [primero, segundo] = await consultar(pools.interna,
     'SELECT ID_PRODUCTO, STOCK FROM V_PRODUCTO_VENTA WHERE STOCK > 0 ORDER BY ID_PRODUCTO ROWS 2');
   const [{ id_cliente }] = await consultar(pools.interna, 'SELECT ID_CLIENTE FROM V_CLIENTE WHERE DNI = ?', ['00000000']);
   const antes = await contarVentas();
 
-  await assert.rejects(repoVentas.crear({ idUsuario: vendedor.id_usuario, ip: IP }, {
+  await conCajaAbierta(quien, () => assert.rejects(repoVentas.crear(quien, {
     idCliente: id_cliente,
     metodoPago: 'EFECTIVO',
+    aceptaPolitica: true,
     lineas: [
-      { idProducto: primero.id_producto, cantidad: 1, descuento: 0 },
-      { idProducto: segundo.id_producto, cantidad: segundo.stock + 1, descuento: 0 },
+      { idProducto: primero.id_producto, cantidad: 1, descuento: 0, probado: true },
+      { idProducto: segundo.id_producto, cantidad: segundo.stock + 1, descuento: 0, probado: true },
     ],
-  }), /E_STOCK_INSUFICIENTE/);
+  }), /E_STOCK_INSUFICIENTE/));
 
   assert.equal(await contarVentas(), antes); // no quedó la boleta
   assert.equal(await stockDe(primero.id_producto), primero.stock); // ni se restó la primera línea
+});
+
+// F12 (A8): la caja la exige la base, no la pantalla
+test('caja: sin caja abierta no se vende; y no se pueden abrir dos a la vez', async (t) => {
+  const vendedor = await usuarioConRol('VENDEDOR');
+  const quien = { idUsuario: vendedor.id_usuario, ip: IP };
+  const [{ id_cliente }] = await consultar(pools.interna, 'SELECT ID_CLIENTE FROM V_CLIENTE WHERE DNI = ?', ['00000000']);
+  if (await repoCaja.actual(quien.idUsuario)) return t.skip('El vendedor demo ya tiene una caja abierta: ciérrela y repita');
+
+  await assert.rejects(repoVentas.crear(quien, {
+    idCliente: id_cliente, metodoPago: 'EFECTIVO', aceptaPolitica: true, lineas: [],
+  }), /E_CAJA_NO_ABIERTA/);
+
+  await conCajaAbierta(quien, () => assert.rejects(repoCaja.abrir(quien, 0), /E_CAJA_YA_ABIERTA/));
+  return undefined;
 });
 
 test('IDOR: un comprador no puede ver el pedido de otro', async () => {
@@ -67,7 +99,7 @@ async function cuentaDePrueba() {
   if (!(await buscar()).length) {
     await servicioAuth.registrar({
       usuario: CUENTA_PRUEBA, nombres: 'Cuenta', apellidos: 'De Prueba',
-      correo: 'prueba_bloqueo@example.com', clave: `A1${crypto.randomBytes(24).toString('hex')}`,
+      correo: 'prueba_bloqueo@example.com', aceptaDatos: true, clave: `A1${crypto.randomBytes(24).toString('hex')}`,
     }, IP);
   }
   return (await buscar())[0].id_usuario;

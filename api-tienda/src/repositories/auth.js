@@ -25,8 +25,8 @@ const registrarIntento = (quien, exito) => conTransaccion(pools.interna, quien, 
 
 const registrarCliente = (d, ip) => conTransaccion(pools.publica, { ip }, (tx) => ejecutar(
   tx,
-  'EXECUTE PROCEDURE SP_REGISTRAR_CLIENTE_WEB(?, ?, ?, ?, ?)',
-  [d.usuario, d.hash, d.nombres, d.apellidos, d.correo],
+  'EXECUTE PROCEDURE SP_REGISTRAR_CLIENTE_WEB(?, ?, ?, ?, ?, ?)',
+  [d.usuario, d.hash, d.nombres, d.apellidos, d.correo, d.aceptaDatos],
 ));
 
 module.exports = { buscarPorNombre, buscarPorId, registrarIntento, registrarCliente };

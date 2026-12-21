@@ -69,10 +69,15 @@ Compradores de mostrador y de la web
 | `TELEFONO` | `D_TELEFONO` (VARCHAR(9)) | Sí |  | Celular, opcional | Dato opcional |
 | `EMAIL` | `D_EMAIL` (VARCHAR(100)) | Sí |  | Correo en minusculas, opcional | Dato opcional |
 | `FECHA_REGISTRO` | `D_FECHA_HORA` (TIMESTAMP WITH TIME ZONE) | No | CURRENT_TIMESTAMP | Cuando se registro |  |
+| `ACEPTA_DATOS` | `D_BOOLEANO` | No | FALSE | **F13 (A12):** el cliente acepto el uso de sus datos personales (Ley 29733) | FALSE en el cliente de mostrador (no firma nada digital) y en las fichas anteriores a la v1.1 |
+| `FECHA_CONSENTIMIENTO` | TIMESTAMP WITH TIME ZONE | Sí |  | **F13:** cuando acepto | Solo existe si `ACEPTA_DATOS` es TRUE (`CHK_CLIENTE_CONSENTIMIENTO`) |
+| `ANONIMIZADO` | `D_BOOLEANO` | No | FALSE | **F13:** la cuenta fue eliminada: se borraron DNI, telefono y correo, pero la fila y las ventas se conservan | Las ventas son documentos contables y no se pueden borrar |
 
 **Restricciones**
 
-- `CHK_CLIENTE_IDENTIDAD` · `CHECK (DNI IS NOT NULL OR ID_USUARIO IS NOT NULL)`
+- `CHK_CLIENTE_IDENTIDAD` · `CHECK (DNI IS NOT NULL OR ID_USUARIO IS NOT NULL OR ANONIMIZADO = TRUE)` (F13 agrego la ultima condicion)
+- `CHK_CLIENTE_CONSENTIMIENTO` · `ACEPTA_DATOS = TRUE` con fecha, o `FALSE` sin fecha (F13)
+- `CHK_CLIENTE_ANONIMO` · si `ANONIMIZADO = TRUE`: DNI, telefono y correo vacios y nombres = 'ANONIMIZADO' (F13)
 - `FK_CLIENTE_USUARIO` · FOREIGN KEY (ID_USUARIO) → USUARIO, `ON DELETE NO ACTION ON UPDATE CASCADE`
 - `PK_CLIENTE` · PRIMARY KEY (ID_CLIENTE)
 - `UQ_CLIENTE_DNI` · UNIQUE (DNI)
@@ -307,6 +312,9 @@ Trabajos del taller sobre un equipo
 | `METODO_PAGO` | `D_METODO_PAGO` (VARCHAR(13)) | Sí |  | Se llena al entregar | Se paga al entregar (`CHK_ORDEN_SERVICIO_ENTREGA`) |
 | `FECHA_RECEPCION` | `D_FECHA_HORA` (TIMESTAMP WITH TIME ZONE) | No | CURRENT_TIMESTAMP | Cuando ingreso el equipo |  |
 | `FECHA_ENTREGA` | TIMESTAMP WITH TIME ZONE | Sí |  | Cuando se entrego; NULL si sigue en la tienda | Aún no se entrega (`CHK_ORDEN_SERVICIO_ENTREGA`) |
+| `DECLARA_PROPIEDAD` | BOOLEAN | Sí |  | **F13 (A11):** el cliente declara que el equipo es suyo y no es robado | NULL = orden anterior a la v1.1; en las nuevas el CHECK exige TRUE (`CHK_ORDEN_SERVICIO_PROPIEDAD`) |
+| `FECHA_LISTO` | TIMESTAMP WITH TIME ZONE | Sí |  | **F13:** desde cuando el equipo esta LISTO esperando al cliente; de aqui se cuentan los 90 dias | Solo existe desde LISTO (`CHK_ORDEN_SERVICIO_LISTO`) |
+| `FECHA_ULTIMO_AVISO` | TIMESTAMP WITH TIME ZONE | Sí |  | **F13:** cuando se le aviso al cliente por ultima vez | Sin aviso no hay abandono (`CHK_ORDEN_SERVICIO_AVISO`, `_ABANDONO`) |
 
 **Restricciones**
 
@@ -314,6 +322,7 @@ Trabajos del taller sobre un equipo
 - `CHK_ORDEN_SERVICIO_ENTREGA` · `CHECK ((ESTADO = 'ENTREGADO' AND FECHA_ENTREGA IS NOT NULL AND METODO_PAGO IS NOT NULL) OR (ESTADO <> 'ENTREGADO' AND FECHA_ENTREGA IS NULL AND METODO_PAGO IS NULL))`
 - `CHK_ORDEN_SERVICIO_FECHAS` · `CHECK (FECHA_ENTREGA IS NULL OR FECHA_ENTREGA >= FECHA_RECEPCION)`
 - `CHK_ORDEN_SERVICIO_GARANTIA` · `CHECK (GARANTIA_DIAS BETWEEN 0 AND 180)`
+- F13: `CHK_ORDEN_SERVICIO_PROPIEDAD`, `CHK_ORDEN_SERVICIO_LISTO`, `CHK_ORDEN_SERVICIO_AVISO` y `CHK_ORDEN_SERVICIO_ABANDONO` (un equipo ABANDONADO exige aviso previo). `D_ESTADO_ORDEN` ahora admite `ABANDONADO`; solo `SP_MARCAR_ABANDONADO` lo pone (LISTO, con aviso, 90 dias o mas).
 - `FK_ORDEN_SERVICIO_EQUIPO` · FOREIGN KEY (ID_EQUIPO) → EQUIPO, `ON DELETE NO ACTION ON UPDATE CASCADE`
 - `FK_ORDEN_SERVICIO_RECIBE` · FOREIGN KEY (ID_USUARIO_RECIBE) → USUARIO, `ON DELETE NO ACTION ON UPDATE CASCADE`
 - `FK_ORDEN_SERVICIO_TECNICO` · FOREIGN KEY (ID_TECNICO) → USUARIO, `ON DELETE NO ACTION ON UPDATE CASCADE`
@@ -391,6 +400,89 @@ Registro de cambios importantes
 **Dominios nuevos:** `D_ESTADO_GARANTIA` (`RECIBIDO`, `PROCEDE`, `RECHAZADO`, `CAMBIADO`) y `D_MOTIVO_RECHAZO` (`MAL_USO`, `SIN_FALLA`, `FUERA_DE_PLAZO`, `SIN_GARANTIA`).
 
 **Frase:** "El reclamo se ata a la linea exacta de la boleta con una llave foranea compuesta; asi no se puede reclamar algo que no se compro."
+
+## CAJA_TURNO
+
+**F12 (A8).** Turno de caja de un cajero: del momento en que abre con su sencillo hasta que cuenta el efectivo y cierra. El efectivo esperado y la diferencia **no se guardan**: los calcula la vista `V_CAJA_TURNO`.
+
+| Columna | Tipo o dominio | ¿NULL? | Por defecto | Descripción | ¿Por qué puede ser NULL? |
+|---|---|---|---|---|---|
+| `ID_TURNO` | INTEGER | No |  | Numero del turno (automatico) |  |
+| `ID_USUARIO` | INTEGER | No |  | Cajero dueño del turno |  |
+| `FECHA_APERTURA` | `D_FECHA_HORA` | No | CURRENT_TIMESTAMP | Cuando abrio |  |
+| `MONTO_INICIAL` | `D_MONEDA` | No |  | Sencillo con el que abre |  |
+| `ESTADO` | `D_ESTADO_CAJA` (VARCHAR(7)) | No | 'ABIERTA' | ABIERTA o CERRADA |  |
+| `FECHA_CIERRE` | TIMESTAMP WITH TIME ZONE | Sí |  | Cuando cerro | Vacio mientras esta ABIERTA (`CHK_CAJA_TURNO_CIERRE`) |
+| `MONTO_CONTADO` | `D_MONEDA` | Sí |  | Efectivo que conto el cajero al cerrar | Vacio mientras esta ABIERTA |
+| `ID_USUARIO_SUPERVISA` | INTEGER | Sí |  | Supervisor que firmo el cierre | Solo cuando la diferencia pasa de S/ 5.00 |
+| `OBSERVACION` | VARCHAR(200) | Sí |  | Explicacion de la diferencia | Solo cuando hay diferencia |
+
+**Restricciones**
+
+- `PK_CAJA_TURNO` · PRIMARY KEY (ID_TURNO)
+- `FK_CAJA_TURNO_USUARIO` y `FK_CAJA_TURNO_USUARIO_SUPERVISA` · dos llaves hacia USUARIO
+- `UQ_CAJA_TURNO_ABIERTO` · **indice unico parcial** (`WHERE ESTADO = 'ABIERTA'`): un solo turno abierto por cajero
+- `CHK_CAJA_TURNO_CIERRE` · abierta sin cierre ni conteo; cerrada con los dos
+- `CHK_CAJA_TURNO_SUPERVISA` · el supervisor no puede ser el mismo cajero
+- `CHK_CAJA_TURNO_FECHAS` · el cierre no es anterior a la apertura
+
+**Columnas nuevas en otras tablas:** `VENTA.ID_TURNO` y `ORDEN_SERVICIO.ID_TURNO_COBRO` (FK a `CAJA_TURNO`, vacias solo en lo anterior a la v1.1). `CHK_VENTA_POLITICA` (`ID_TURNO IS NULL OR ACEPTA_POLITICA = TRUE`) cierra el pendiente de la F11; `CHK_ORDEN_SERVICIO_TURNO_COBRO` solo permite turno de cobro si la orden esta `ENTREGADO`.
+
+**Dominios nuevos:** `D_ESTADO_CAJA` (`ABIERTA`, `CERRADA`) y `D_ESTADO_CONTEO` (`EN_CURSO`, `APROBADO`, `RECHAZADO`).
+
+**Frase:** "Cada turno cuadra solo: el sistema calcula cuanto efectivo deberia haber y una diferencia grande necesita la firma del supervisor."
+
+## CONTEO_INVENTARIO
+
+**F12 (A9).** Cabecera del conteo fisico: lo cuenta el almacenero y lo aprueba otra persona.
+
+| Columna | Tipo o dominio | ¿NULL? | Por defecto | Descripción | ¿Por qué puede ser NULL? |
+|---|---|---|---|---|---|
+| `ID_CONTEO` | INTEGER | No |  | Numero del conteo (automatico) |  |
+| `ID_USUARIO_CUENTA` | INTEGER | No |  | Almacenero que cuenta |  |
+| `FECHA` | `D_FECHA_HORA` | No | CURRENT_TIMESTAMP | Cuando empezo |  |
+| `ESTADO` | `D_ESTADO_CONTEO` | No | 'EN_CURSO' | EN_CURSO, APROBADO o RECHAZADO |  |
+| `ID_USUARIO_APRUEBA` | INTEGER | Sí |  | Quien lo resolvio | Vacio mientras esta EN_CURSO |
+| `FECHA_APROBACION` | TIMESTAMP WITH TIME ZONE | Sí |  | Cuando se resolvio | Vacio mientras esta EN_CURSO |
+| `OBSERVACION` | VARCHAR(200) | Sí |  | Comentario de quien resuelve | Es opcional |
+
+**Restricciones:** `PK_CONTEO_INVENTARIO`; dos FK a USUARIO; `CHK_CONTEO_INVENTARIO_APROBACION` (los datos de resolucion solo van si ya no esta EN_CURSO); `CHK_CONTEO_INVENTARIO_PROPIO` (quien aprueba no es quien cuenta).
+
+## CONTEO_INVENTARIO_PRODUCTO
+
+**F12 (A9).** Tabla de la relacion N:M conteo–producto, con PK compuesta `(ID_CONTEO, ID_PRODUCTO)`.
+
+| Columna | Tipo o dominio | ¿NULL? | Por defecto | Descripción | ¿Por qué puede ser NULL? |
+|---|---|---|---|---|---|
+| `ID_CONTEO` | INTEGER | No |  | Conteo al que pertenece la linea |  |
+| `ID_PRODUCTO` | INTEGER | No |  | Producto contado |  |
+| `STOCK_SISTEMA` | `D_STOCK` | No |  | Foto del stock al contar |  |
+| `CANTIDAD_CONTADA` | `D_STOCK` | No |  | Lo que conto el almacenero |  |
+| `DIFERENCIA` | calculada: `(CANTIDAD_CONTADA - STOCK_SISTEMA)` | calculada |  | Sobrante o faltante |  |
+| `MOTIVO` | VARCHAR(200) | Sí |  | Por que hay diferencia | Obligatorio solo si la diferencia no es 0 (`CHK_CONTEO_INVENTARIO_PRODUCTO_MOTIVO`) |
+
+Al aprobar, `SP_RESOLVER_CONTEO` hace `STOCK = STOCK + DIFERENCIA`; asi no pisa ventas hechas entre el conteo y la aprobacion.
+
+## COMPRA_USADO
+
+**F12 (A10).** La tienda le compra un equipo usado a una persona (con DNI). Sube 1 el stock del producto usado.
+
+| Columna | Tipo o dominio | ¿NULL? | Por defecto | Descripción | ¿Por qué puede ser NULL? |
+|---|---|---|---|---|---|
+| `ID_COMPRA_USADO` | INTEGER | No |  | Numero de la compra (automatico) |  |
+| `ID_CLIENTE` | INTEGER | No |  | Persona que vende (con DNI) |  |
+| `ID_PRODUCTO` | INTEGER | No |  | Producto usado que entra |  |
+| `NUMERO_SERIE` | VARCHAR | No |  | Serie del equipo (no se repite) |  |
+| `MONTO_PAGADO` | `D_MONEDA` | No |  | Dinero que sale de la caja |  |
+| `DECLARA_PROCEDENCIA` | `D_BOOLEANO` | No |  | El vendedor declara que el equipo es suyo (debe ser verdadero) |  |
+| `ID_USUARIO_REGISTRA` | INTEGER | No |  | Quien registra la compra |  |
+| `ID_TECNICO_REVISA` | INTEGER | No |  | Tecnico que reviso el equipo |  |
+| `ID_TURNO` | INTEGER | No |  | Turno de caja del que salio el dinero |  |
+| `FECHA` | `D_FECHA_HORA` | No | CURRENT_TIMESTAMP | Cuando se compro |  |
+
+**Restricciones:** `PK_COMPRA_USADO`; `UQ_COMPRA_USADO_SERIE`; `CHK_COMPRA_USADO_SERIE` (serie no vacia); `CHK_COMPRA_USADO_MONTO` (mayor que 0); `CHK_COMPRA_USADO_PROCEDENCIA`; `CHK_COMPRA_USADO_TECNICO` (el tecnico no es quien registra); FK a CLIENTE, PRODUCTO, dos a USUARIO y una a CAJA_TURNO. `SP_COMPRAR_USADO` ademas limita a 2 compras por DNI en 30 dias (`E_LIMITE_COMPRAS_USADO`) y rechaza series de equipos de otro cliente (`E_SERIE_SOSPECHOSA`).
+
+**Frase:** "Cada equipo usado queda con su serie, su vendedor con DNI y la firma de un tecnico distinto de quien paga."
 
 ## SCHEMA_VERSION
 

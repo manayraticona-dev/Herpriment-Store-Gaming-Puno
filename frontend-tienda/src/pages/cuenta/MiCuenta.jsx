@@ -1,9 +1,11 @@
 // QUÉ HACE: perfil, pedidos y reparaciones del comprador.
 // POR QUÉ ASÍ: ninguna dirección lleva el id del usuario; sale de la sesión (contra IDOR).
 import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { pedir } from '../../api'
+import { useSesion } from '../../contexto/SesionContext'
 import { ESTADOS_ORDEN, fecha, legible, soles } from '../../formato'
-import { useAccion } from '../../hooks/useAccion'
+import { leerFormulario, useAccion } from '../../hooks/useAccion'
 import { useDatos } from '../../hooks/useDatos'
 import Alerta from '../../components/Alerta'
 import ConfirmarAccion from '../../components/ConfirmarAccion'
@@ -61,7 +63,7 @@ function Pedidos() {
 
 // Línea de tiempo: se marcan los pasos hasta el estado actual
 function LineaTiempo({ estado }) {
-  const pasos = ESTADOS_ORDEN.filter((e) => e !== 'CANCELADO')
+  const pasos = ESTADOS_ORDEN.filter((e) => e !== 'CANCELADO' && e !== 'ABANDONADO')
   const actual = pasos.indexOf(estado.trim())
   if (actual < 0) return <Insignia valor={estado} />
   return (
@@ -92,6 +94,35 @@ function Reparaciones() {
   )
 }
 
+// F13 (A12, Ley 29733): eliminar la cuenta = anonimizar. Pide la contraseña otra vez.
+function EliminarCuenta() {
+  const { salir } = useSesion()
+  const navegar = useNavigate()
+  const { error, ocupado, ejecutar } = useAccion()
+
+  function eliminar(evento) {
+    const cuerpo = leerFormulario(evento)
+    if (!window.confirm('¿Eliminar su cuenta? Se borrarán su nombre, DNI, teléfono y correo. Sus compras pasadas se conservan sin sus datos. No se puede deshacer.')) return
+    ejecutar(async () => {
+      await pedir('/mi-cuenta', { metodo: 'DELETE', cuerpo })
+      await salir()
+      navegar('/')
+    })
+  }
+
+  return (
+    <section className="tarjeta">
+      <h2>Eliminar mi cuenta</h2>
+      <p className="text-sm">Su cuenta se anonimiza: se borran su nombre, DNI, teléfono y correo, pero sus compras se conservan sin sus datos (son documentos contables). Solo se puede si no tiene pedidos, reparaciones ni garantías en curso. <Link to="/privacidad" className="underline">Política de privacidad</Link></p>
+      <form onSubmit={eliminar} className="mt-2 flex flex-wrap items-end gap-2">
+        <label>Escriba su contraseña para confirmar<input name="clave" type="password" required maxLength={100} autoComplete="current-password" /></label>
+        <button className="btn-rojo" disabled={ocupado}>Eliminar mi cuenta</button>
+      </form>
+      <Alerta error={error} />
+    </section>
+  )
+}
+
 export default function MiCuenta() {
   const { datos: perfil, error } = useDatos('/mi-cuenta/perfil')
   return (
@@ -100,9 +131,11 @@ export default function MiCuenta() {
         <h1>Mi cuenta</h1>
         <Alerta error={error} />
         {perfil && <p className="text-sm">{perfil.nombres} {perfil.apellidos} · {perfil.email} · DNI {perfil.dni_oculto ?? 'se pedirá en su primer pedido'}</p>}
+        {perfil?.acepta_datos && <p className="text-sm text-suave">Aceptó el uso de sus datos personales el {fecha(perfil.fecha_consentimiento)}</p>}
       </section>
       <Pedidos />
       <Reparaciones />
+      <EliminarCuenta />
     </div>
   )
 }

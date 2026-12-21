@@ -71,6 +71,8 @@ app.use('/api/v1/clientes', require('./src/routes/clientes'));
 app.use('/api/v1/ventas', require('./src/routes/ventas'));
 app.use('/api/v1/pedidos-web', require('./src/routes/pedidosWeb'));
 app.use('/api/v1/garantias', require('./src/routes/garantias')); // F11: cada ruta pide su propio rol
+app.use('/api/v1/caja', require('./src/routes/caja')); // F12: abrir y cerrar caja
+app.use('/api/v1/usados', require('./src/routes/usados')); // F12: compra de usados
 app.use('/api/v1/almacen', require('./src/routes/almacen')); // cada ruta pide su propio rol
 app.use('/api/v1/supervisor', require('./src/routes/supervisor'));
 

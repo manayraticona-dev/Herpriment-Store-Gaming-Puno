@@ -3,11 +3,12 @@
 import { useState } from 'react'
 import { consulta, pedir } from '../../api'
 import { useSesion } from '../../contexto/SesionContext'
-import { ESTADOS_ORDEN, fecha, legible, PAGOS, soles } from '../../formato'
+import { DIAS_PARA_ABANDONAR, diasDesde, ESTADOS_ORDEN, fecha, legible, PAGOS, soles, TEXTO_ABANDONO } from '../../formato'
 import { leerFormulario, useAccion } from '../../hooks/useAccion'
 import { useDatos } from '../../hooks/useDatos'
 import { Lista } from '../../components/Campo'
 import Alerta from '../../components/Alerta'
+import ConfirmarAccion from '../../components/ConfirmarAccion'
 import Insignia from '../../components/Insignia'
 import Paginacion from '../../components/Paginacion'
 import Tabla from '../../components/Tabla'
@@ -18,6 +19,38 @@ const PASOS = {
   DIAGNOSTICADO: [['EN_PROCESO', ['TECNICO', 'VENDEDOR', 'SUPERVISOR', 'ADMIN']], ['CANCELADO', ['TECNICO', 'VENDEDOR', 'SUPERVISOR', 'ADMIN']]],
   EN_PROCESO: [['LISTO', ['TECNICO', 'ADMIN']]],
   LISTO: [['ENTREGADO', ['VENDEDOR', 'SUPERVISOR', 'ADMIN']]],
+  // F13: si el cliente vuelve por su equipo abandonado, se cobra y se entrega
+  ABANDONADO: [['ENTREGADO', ['VENDEDOR', 'SUPERVISOR', 'ADMIN']]],
+}
+
+// F13 (A11): quién avisa al cliente y quién marca el abandono
+const ROLES_AVISO = ['VENDEDOR', 'SUPERVISOR', 'ADMIN']
+const ROLES_ABANDONO = ['SUPERVISOR', 'ADMIN']
+
+// F13 (A11): lo que se ve de una orden que espera al cliente: desde cuándo, último aviso y los botones
+function EsperaCliente({ orden, rol, ocupado, cambiar }) {
+  const enEspera = orden.estado.trim() === 'LISTO'
+  const dias = diasDesde(orden.fecha_listo)
+  const puedeAbandonar = enEspera && Boolean(orden.fecha_ultimo_aviso) && dias >= DIAS_PARA_ABANDONAR
+  return (
+    <>
+      {orden.fecha_listo && (
+        <p>Listo desde {fecha(orden.fecha_listo)}{enEspera && ` (${dias} días)`} · Último aviso al cliente: {fecha(orden.fecha_ultimo_aviso)}</p>
+      )}
+      {enEspera && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          {ROLES_AVISO.includes(rol) && (
+            <button type="button" className="btn-sec" disabled={ocupado} onClick={() => cambiar('/aviso', undefined, 'Aviso al cliente anotado')}>Registrar aviso al cliente</button>
+          )}
+          {ROLES_ABANDONO.includes(rol) && (
+            puedeAbandonar
+              ? <ConfirmarAccion texto="Marcar abandonado" pregunta="¿Marcar este equipo como abandonado?" alConfirmar={() => cambiar('/abandonar', undefined, 'Orden marcada como abandonada')} />
+              : <span className="text-xs text-suave">{TEXTO_ABANDONO} Se habilita con aviso y {DIAS_PARA_ABANDONAR} días en LISTO.</span>
+          )}
+        </div>
+      )}
+    </>
+  )
 }
 
 function Detalle({ orden, alCambiar }) {
@@ -39,6 +72,7 @@ function Detalle({ orden, alCambiar }) {
       <p>{orden.cliente} · {orden.modelo} ({legible(orden.plataforma)}) · serie {orden.numero_serie}</p>
       <p>Recibida {fecha(orden.fecha_recepcion)} · Técnico: {orden.tecnico}</p>
       <p>Falla: {orden.falla_reportada}</p>
+      {orden.declara_propiedad && <p>El cliente declaró que el equipo es suyo.</p>}
       {!editable && <p>Diagnóstico: {orden.diagnostico ?? '—'}</p>}
       {editable && (
         <form className="my-2 flex flex-col items-start gap-2" onSubmit={(e) => cambiar('/diagnostico', leerFormulario(e), 'Diagnóstico guardado')}>
@@ -69,6 +103,7 @@ function Detalle({ orden, alCambiar }) {
           </button>
         ))}
       </div>
+      <EsperaCliente orden={orden} rol={usuario.rol} ocupado={ocupado} cambiar={cambiar} />
       <Alerta error={error} aviso={aviso} />
     </div>
   )

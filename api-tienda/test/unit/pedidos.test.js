@@ -48,3 +48,31 @@ test('tienda: convertir y cancelar revisan que el pedido exista', async () => {
   const vacio = crearPedidosWeb(falso({ porId: null }));
   await assert.rejects(vacio.detalle(99), estado(404));
 });
+
+// ---------------- F13 (A12): eliminar mi cuenta ----------------
+const { crearHash } = require('../../src/seguridad/hash');
+
+test('eliminar cuenta: pide la contraseña, y solo si es correcta anonimiza', async () => {
+  const hash = await crearHash('segura123');
+  const repoAuth = falso({ buscarPorId: { id_usuario: 9, activo: true, hash_clave: hash }, registrarIntento: null });
+  const repo = falso({ anonimizarMiCuenta: null });
+  const servicio = crearMiCuenta(repo, repoAuth);
+
+  await assert.rejects(servicio.eliminarCuenta(QUIEN, { clave: 'otra_clave1' }), estado(403));
+  assert.equal(repo.llamadas.length, 0); // clave mala: la base ni se entera
+  assert.equal(repoAuth.llamadas.at(-1)[2], false); // y el intento fallido se cuenta
+
+  const resultado = await servicio.eliminarCuenta(QUIEN, { clave: 'segura123' });
+  assert.equal(repo.llamadas[0][0], 'anonimizarMiCuenta');
+  assert.match(resultado.mensaje, /eliminada/);
+  await assert.rejects(servicio.eliminarCuenta(QUIEN, {}), estado(400)); // falta la clave
+});
+
+test('eliminar cuenta: una cuenta bloqueada responde 423 sin comparar la clave', async () => {
+  const repoAuth = falso({
+    buscarPorId: { id_usuario: 9, activo: true, hash_clave: 'x', bloqueado_hasta: new Date(Date.now() + 600000) },
+    registrarIntento: null,
+  });
+  const servicio = crearMiCuenta(falso({ anonimizarMiCuenta: null }), repoAuth);
+  await assert.rejects(servicio.eliminarCuenta(QUIEN, { clave: 'segura123' }), estado(423));
+});

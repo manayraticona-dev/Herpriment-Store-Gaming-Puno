@@ -14,14 +14,38 @@ const equiposDeCliente = (idCliente) => consultar(
   pools.interna, 'SELECT * FROM V_EQUIPO WHERE ID_CLIENTE = ? ORDER BY ID_EQUIPO DESC', [idCliente],
 );
 
-const ordenes = (estado, idTecnico, pag) => listar(pools.interna, {
-  vista: 'V_ORDEN_SERVICIO',
-  ...filtros(['ESTADO = ?', estado], ['ID_TECNICO = ?', idTecnico]),
-  orden: 'FECHA_RECEPCION DESC, ID_ORDEN DESC',
+// V014: ¿el cliente dueño de este equipo tiene teléfono? (la vista lo da tapado: aquí solo importa si hay o no)
+const clienteTieneTelefono = async (idEquipo) => {
+  const fila = await uno(
+    pools.interna,
+    'SELECT C.TELEFONO_OCULTO FROM V_EQUIPO E INNER JOIN V_CLIENTE C ON C.ID_CLIENTE = E.ID_CLIENTE WHERE E.ID_EQUIPO = ?',
+    [idEquipo],
+  );
+  return Boolean(fila?.telefono_oculto);
+};
+
+// El motor devuelve el estado con espacios al final ('LISTO '); se limpia aquí para que el
+// servicio y la pantalla comparen con 'LISTO' sin errores (lección de la F12).
+const limpiar = (fila) => (fila ? { ...fila, estado: String(fila.estado).trim() } : fila);
+
+const ordenes = async (estado, idTecnico, pag) => {
+  const resultado = await listar(pools.interna, {
+    vista: 'V_ORDEN_SERVICIO',
+    ...filtros(['ESTADO = ?', estado], ['ID_TECNICO = ?', idTecnico]),
+    orden: 'FECHA_RECEPCION DESC, ID_ORDEN DESC',
+    pag,
+  });
+  return { ...resultado, datos: resultado.datos.map(limpiar) };
+};
+
+const orden = async (id) => limpiar(await uno(pools.interna, 'SELECT * FROM V_ORDEN_SERVICIO WHERE ID_ORDEN = ?', [id]));
+
+// F13 (A11): órdenes LISTO que esperan al cliente, las más antiguas primero
+const porAbandonar = (pag) => listar(pools.interna, {
+  vista: 'V_ORDENES_POR_ABANDONAR',
+  orden: 'DIAS_EN_LISTO DESC, ID_ORDEN',
   pag,
 });
-
-const orden = (id) => uno(pools.interna, 'SELECT * FROM V_ORDEN_SERVICIO WHERE ID_ORDEN = ?', [id]);
 
 const serviciosDeOrden = (id) => consultar(pools.interna, 'SELECT * FROM V_DETALLE_ORDEN WHERE ID_ORDEN = ? ORDER BY SERVICIO', [id]);
 
@@ -38,8 +62,8 @@ const guardarEquipo = (quien, e) => unCambio(
 const crearOrden = (quien, o) => conTransaccion(pools.interna, quien, async (tx) => {
   const { id_orden } = await ejecutar(
     tx,
-    'EXECUTE PROCEDURE SP_CREAR_ORDEN(?, ?, ?, ?, ?)',
-    [o.idEquipo, o.idTecnico, o.falla, o.aceptaRiesgo, o.garantiaDias],
+    'EXECUTE PROCEDURE SP_CREAR_ORDEN(?, ?, ?, ?, ?, ?)',
+    [o.idEquipo, o.idTecnico, o.falla, o.aceptaRiesgo, o.garantiaDias, o.declaraPropiedad],
   );
   for (const idTipo of o.servicios) {
     await ejecutar(tx, 'EXECUTE PROCEDURE SP_AGREGAR_SERVICIO_ORDEN(?, ?)', [id_orden, idTipo]);
@@ -59,7 +83,16 @@ const cambiarEstado = (quien, id, estado, metodoPago) => unCambio(
   quien, 'EXECUTE PROCEDURE SP_CAMBIAR_ESTADO_ORDEN(?, ?, ?)', [id, estado, metodoPago],
 );
 
+// F13 (A11): anotar que se llamó al cliente, y marcar la orden como abandonada
+const registrarAviso = (quien, id) => unCambio(
+  quien, 'EXECUTE PROCEDURE SP_REGISTRAR_AVISO_ORDEN(?)', [id],
+);
+
+const abandonar = (quien, id) => unCambio(
+  quien, 'EXECUTE PROCEDURE SP_MARCAR_ABANDONADO(?)', [id],
+);
+
 module.exports = {
-  tiposServicio, tecnicos, equiposDeCliente, ordenes, orden, serviciosDeOrden,
-  guardarEquipo, crearOrden, diagnosticar, ajustarPrecio, cambiarEstado,
+  tiposServicio, tecnicos, equiposDeCliente, clienteTieneTelefono, ordenes, orden, serviciosDeOrden, porAbandonar,
+  guardarEquipo, crearOrden, diagnosticar, ajustarPrecio, cambiarEstado, registrarAviso, abandonar,
 };

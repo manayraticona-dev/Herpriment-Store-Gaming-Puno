@@ -2,7 +2,7 @@
 // POR QUÉ ASÍ: flasheo y liberación exigen que el cliente acepte el riesgo (FUN-02).
 import { useState } from 'react'
 import { pedir } from '../../api'
-import { fecha, legible, PLATAFORMAS, soles } from '../../formato'
+import { fecha, legible, PLATAFORMAS, soles, TEXTO_FLASHEO, TEXTO_PROPIEDAD } from '../../formato'
 import { leerFormulario, useAccion } from '../../hooks/useAccion'
 import { useDatos } from '../../hooks/useDatos'
 import { Campo, Lista } from '../../components/Campo'
@@ -17,6 +17,7 @@ function Ticket({ orden, alCerrar }) {
       <p>Cliente: {orden.cliente} (DNI {orden.dni})</p>
       <p>Equipo: {orden.modelo} ({legible(orden.plataforma)}) · serie {orden.numero_serie}</p>
       <p>Falla: {orden.falla_reportada}</p>
+      {orden.declara_propiedad && <p>{TEXTO_PROPIEDAD}</p>}
       <ul>{orden.servicios.map((s) => <li key={s.id_tipo_servicio}>{s.servicio}: {soles(s.precio_cobrado)}</li>)}</ul>
       <p><b>Total estimado {soles(orden.total)}</b> · Técnico: {orden.tecnico} · Garantía {orden.garantia_dias} días</p>
       <div className="no-imprimir mt-2 flex gap-2">
@@ -66,9 +67,13 @@ function FormularioOrden({ tipos, tecnicos, elegidos, alMarcar, conRiesgo, ocupa
       {conRiesgo && (
         <label className="flex-row items-start gap-2 rounded border border-amber-300 bg-amber-50 text-amber-900 p-2">
           <input type="checkbox" name="aceptaRiesgo" required />
-          El cliente acepta que el flasheo o la liberación puede anular la garantía del fabricante y conlleva riesgo de daño
+          {TEXTO_FLASHEO}
         </label>
       )}
+      <label className="flex-row items-start gap-2 rounded border border-indigo-300 bg-indigo-50 text-indigo-900 p-2">
+        <input type="checkbox" name="declaraPropiedad" required />
+        {TEXTO_PROPIEDAD}
+      </label>
       <label>
         Técnico
         <select name="idTecnico" required>
@@ -114,7 +119,7 @@ export default function Recepcion() {
   function crearOrden(evento) {
     const datos = leerFormulario(evento)
     ejecutar(async () => {
-      const cuerpo = { ...datos, idEquipo, servicios: elegidos, aceptaRiesgo: datos.aceptaRiesgo === 'on' }
+      const cuerpo = { ...datos, idEquipo, servicios: elegidos, aceptaRiesgo: datos.aceptaRiesgo === 'on', declaraPropiedad: datos.declaraPropiedad === 'on' }
       const { id_orden } = await pedir('/ordenes', { metodo: 'POST', cuerpo })
       setTicket(await pedir(`/ordenes/${id_orden}`))
       elegirCliente(null)

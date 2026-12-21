@@ -16,11 +16,14 @@ const DetalleProducto = lazy(() => import('./pages/publico/DetalleProducto'))
 const Carrito = lazy(() => import('./pages/publico/Carrito'))
 const Checkout = lazy(() => import('./pages/publico/Checkout'))
 const ServicioTecnico = lazy(() => import('./pages/publico/ServicioTecnico'))
+const Privacidad = lazy(() => import('./pages/publico/Privacidad'))
 const Login = lazy(() => import('./pages/publico/Login'))
 const Registro = lazy(() => import('./pages/publico/Registro'))
 const Mfa = lazy(() => import('./pages/publico/Mfa'))
 const MiCuenta = lazy(() => import('./pages/cuenta/MiCuenta'))
 const Caja = lazy(() => import('./pages/trabajo/Caja'))
+const MiCaja = lazy(() => import('./pages/trabajo/MiCaja'))
+const Usados = lazy(() => import('./pages/trabajo/Usados'))
 const Ventas = lazy(() => import('./pages/trabajo/Ventas'))
 const PedidosWeb = lazy(() => import('./pages/trabajo/PedidosWeb'))
 const Garantias = lazy(() => import('./pages/trabajo/Garantias'))
@@ -30,6 +33,7 @@ const Usuarios = lazy(() => import('./pages/admin/Usuarios'))
 const Productos = lazy(() => import('./pages/admin/Productos'))
 const Proveedores = lazy(() => import('./pages/admin/Proveedores'))
 const Entradas = lazy(() => import('./pages/almacen/Entradas'))
+const Conteo = lazy(() => import('./pages/almacen/Conteo'))
 const Panel = lazy(() => import('./pages/supervisor/Panel'))
 const Reportes = lazy(() => import('./pages/admin/Reportes'))
 const Auditoria = lazy(() => import('./pages/admin/Auditoria'))
@@ -49,6 +53,7 @@ export default function App() {
             <Route path="/producto/:id" element={<DetalleProducto />} />
             <Route path="/servicio-tecnico" element={<ServicioTecnico />} />
             <Route path="/carrito" element={<Carrito />} />
+            <Route path="/privacidad" element={<Privacidad />} />
             <Route path="/login" element={<Login />} />
             <Route path="/registro" element={<Registro />} />
             <Route path="/mfa" element={<Mfa />} />
@@ -58,6 +63,8 @@ export default function App() {
             </Route>
             <Route element={<RutaProtegida roles={['VENDEDOR', 'SUPERVISOR', 'ADMIN']} />}>
               <Route path="/trabajo/caja" element={<Caja />} />
+              <Route path="/trabajo/mi-caja" element={<MiCaja />} />
+              <Route path="/trabajo/usados" element={<Usados />} />
               <Route path="/trabajo/ventas" element={<Ventas />} />
               <Route path="/trabajo/pedidos" element={<PedidosWeb />} />
             </Route>
@@ -65,11 +72,14 @@ export default function App() {
               <Route path="/trabajo/taller" element={<Taller />} />
               <Route path="/trabajo/garantias" element={<Garantias />} />
             </Route>
-            <Route element={<RutaProtegida roles={['VENDEDOR', 'SUPERVISOR', 'ALMACENERO', 'TECNICO', 'ADMIN']} />}>
+            <Route element={<RutaProtegida roles={['VENDEDOR', 'SUPERVISOR', 'TECNICO', 'ADMIN']} />}>
               <Route path="/trabajo/stock" element={<Stock />} />
             </Route>
             <Route element={<RutaProtegida roles={['ALMACENERO', 'ADMIN']} />}>
               <Route path="/almacen/entradas" element={<Entradas />} />
+            </Route>
+            <Route element={<RutaProtegida roles={['ALMACENERO', 'SUPERVISOR', 'ADMIN']} />}>
+              <Route path="/almacen/conteo" element={<Conteo />} />
             </Route>
             <Route element={<RutaProtegida roles={['SUPERVISOR', 'ADMIN']} />}>
               <Route path="/supervisor" element={<Panel />} />

@@ -49,6 +49,9 @@ function crearServicioAuth(repo = require('../repositories/auth')) {
       correo: texto(cuerpo.correo, 'el correo', { patron: 'correo' }).toLowerCase(),
     };
     const clave = texto(cuerpo.clave, 'la contraseña (mínimo 8, con letra y número)', { patron: 'clave' });
+    // F13 (A12, Ley 29733): sin consentimiento no hay cuenta
+    if (cuerpo.aceptaDatos !== true) throw new ErrorApi(400, 'Debe aceptar el uso de sus datos personales para registrarse');
+    datos.aceptaDatos = true;
     datos.hash = await crearHash(clave);
     await repo.registrarCliente(datos, ip);
     return paraSesion(await repo.buscarPorNombre(datos.usuario));
