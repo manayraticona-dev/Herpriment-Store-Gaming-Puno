@@ -11,6 +11,7 @@
 | 5 | Planes con y sin índice | Fase 3, más abajo | 15 min |
 | 6 | Respaldo, RPO y RTO | [backup-restore.md](backup-restore.md) | 15 min |
 | 7 | Demo: una venta de principio a fin | HU-10 en [historias-usuario.md](historias-usuario.md) | 15 min |
+| 8 | **v1.1:** separación de funciones y las 4 frases de F10 a F13 | Sección "Versión 1.1.0", al final de este archivo | 20 min |
 
 ## Fase 0: preparación
 
@@ -334,3 +335,36 @@ La web (`frontend-tienda/`) no sabe SQL: solo llama a la API y dibuja la respues
 - **¿Por qué no usaste `INTERSECT`?** Firebird no lo tiene; se escribe con `IN`.
 - **¿Por qué excluyes a "Cliente varios"?** No es una persona: agrupa las ventas sin datos.
 - **¿Por qué la consulta 3 da 0 filas?** Con los datos de prueba todo se vendió; al crear un producto aparece.
+
+---
+
+## Versión 1.1.0: F10 a F13 (lo que preguntará el ingeniero)
+
+El ingeniero observó dos cosas: (1) una sola persona no debe controlar un proceso de principio a fin y (2) hay que distinguir devoluciones justificadas de no justificadas.
+
+| Concepto | En simple | Dónde se ve | Si el docente pregunta |
+|---|---|---|---|
+| Separación de funciones | Nadie se controla a sí mismo: el que pide no aprueba | `SP_VALIDAR_AUTORIZADOR`, `CHK_*_AUTORIZA` | "La base lo exige con un `CHECK` y con el procedimiento, no solo la pantalla" |
+| Autorización en mostrador | El supervisor escribe su clave en la caja | Ventana "Llame al supervisor"; `P_ID_AUTORIZA` | "El backend verifica la clave con `scrypt`; la base vuelve a comprobar rol, estado y que no sea la misma persona" |
+| Período de prueba | 30 días sin dar descuentos | `USUARIO.EN_PRUEBA_HASTA` | "Es una columna con fecha; el procedimiento responde `E_EN_PERIODO_PRUEBA`" |
+| FK compuesta | Una llave foránea de dos columnas | `RECLAMO_GARANTIA` → `VENTA_PRODUCTO (ID_VENTA, ID_PRODUCTO)` | "El reclamo apunta a una línea exacta de la boleta, no a la boleta entera" |
+| Índice único parcial | Único solo para algunas filas | `UQ_CAJA_TURNO_ABIERTO ... WHERE ESTADO = 'ABIERTA'` | "Un cajero puede tener muchos turnos cerrados, pero solo uno abierto" |
+| Columna calculada | Se calcula al leer, no se guarda | `V_CAJA_TURNO.ESPERADO`, `DIFERENCIA COMPUTED BY` | "Por la 3FN: lo que se puede calcular no se guarda" |
+| Anonimizar frente a borrar | Se quita el nombre, no la venta | `SP_ANONIMIZAR_MI_CUENTA` | "Las boletas son documentos contables; se conservan sin identificar a la persona (Ley 29733)" |
+| Controles a ciegas (V014) | Quien cuenta o cierra no ve lo que dice el sistema | `SP_REGISTRAR_CONTEO_PRODUCTO`, `SP_CERRAR_CAJA` | "Así nadie copia el número correcto; la base decide, no la pantalla" |
+
+### Frases para la sustentación
+- **F10:** "Apliqué separación de funciones: quien recibe la mercadería no la vende, y quien pide una anulación no la aprueba. La base de datos lo exige, no solo la pantalla."
+- **F11:** "No hay devoluciones por arrepentimiento porque el producto se prueba frente al cliente y queda registrado. Sí hay garantía de 30 días por falla de fábrica en productos nuevos, y el reclamo se ata a la línea exacta de la boleta con una llave foránea compuesta."
+- **F12:** "Cada turno de caja cuadra solo: el sistema calcula cuánto efectivo debería haber, y una diferencia grande necesita la firma del supervisor."
+- **F13:** "La tienda no compra ni repara equipos sin que el cliente declare que son suyos. Y si alguien pide borrar sus datos, se anonimiza: la persona desaparece, pero las ventas quedan, porque son documentos contables."
+
+### Preguntas probables
+- **¿Por qué ALMACENERO y SUPERVISOR no son usuarios de Firebird?** Son roles de la aplicación (`USUARIO.ROL`); entran con `APP_INTERNA` y los procedimientos revisan el rol, como ya pasaba con VENDEDOR y TÉCNICO.
+- **¿Por qué la clave del supervisor la verifica el backend?** La base no puede comparar un hash `scrypt`. La base sí garantiza el rol y que no sea la misma persona.
+- **¿Por qué no hay devoluciones de dinero?** Porque el producto se prueba frente al cliente; solo hay cambio por falla de fábrica confirmada por el técnico.
+- **¿Por qué los usados y los códigos digitales no tienen garantía?** Un usado ya tuvo uso, y un código digital no se puede devolver una vez revelado.
+- **¿Por qué el esperado de caja no se guarda?** Porque cambiaría al anular una venta; se calcula en la vista.
+- **¿Qué es `E_SERIE_SOSPECHOSA`?** La misma consola ya figura a nombre de otro cliente: puede ser robada o estar duplicada.
+- **¿Qué pasa con la auditoría al anonimizar?** El trigger guarda `ANONIMIZADO` en vez del DNI, porque si copiara el DNI la anonimización no serviría.
+- **¿Cuál es el límite honesto del DNI en el taller?** Algunos clientes no quieren dejar su DNI; la ficha rápida con DNI al entregar queda como trabajo futuro.

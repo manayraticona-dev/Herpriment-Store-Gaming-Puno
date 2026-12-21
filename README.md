@@ -6,21 +6,27 @@ Proyecto final del curso **Base de Datos I**.
 ## Qué incluye
 
 - **Comprador:** catálogo con filtros, carrito, pedido web, "mi cuenta" y estado de sus reparaciones.
-- **Vendedor:** caja con boleta, clientes, pedidos web y recepción de equipos.
+- **Vendedor:** caja con boleta (abre y cierra su turno), clientes, pedidos web, recepción de equipos, garantías y compra de usados.
 - **Técnico:** sus órdenes de servicio, diagnóstico y stock.
-- **Administrador:** productos, proveedores, ingresos de mercadería, usuarios, reportes y auditoría (con código de 6 dígitos en el celular).
+- **Almacenero (v1.1):** recibe la mercadería y cuenta el inventario; no vende.
+- **Supervisor (v1.1):** aprueba descuentos de 10 % a 20 %, anulaciones, cambios por garantía, conteos y cierres de caja con diferencia.
+- **Administrador:** productos, proveedores, precios, usuarios (con período de prueba de 30 días), reportes y auditoría (con código de 6 dígitos en el celular).
+
+**Novedades de la v1.1.0:** separación de funciones (nadie se controla a sí mismo), tope de descuento, anulación el mismo día con aprobación, prueba del equipo y política de garantía, caja por turnos, conteo físico, compra de usados, ética en el taller y datos personales (Ley 29733). Detalle en [docs/informe-cambios-v1.1.pdf](docs/informe-cambios-v1.1.pdf).
 
 ## Ficha técnica
 
 | Campo | Valor |
 |---|---|
-| Versión | v1.0.0 |
+| Versión | v1.1.0 |
 | Cliente | Herpriment Store Gaming (Puno) |
 | Arquitectura | Monolito modular en capas: web (SPA) + API REST + base de datos |
 | Entorno evaluado | QA / local (laptop con Windows 11) |
 | Backend | Node.js 24 + Express 5 |
 | Frontend | React 19 + Vite + Tailwind CSS v4 |
 | Base de datos | Firebird 5.0.4 |
+| Base de datos (modelo) | 19 tablas de negocio; migraciones `V000` a `V014` |
+| Pruebas automáticas | 81 unitarias en verde |
 | Volumen de datos de prueba | ~8.2 MB, ~18 500 registros |
 
 ## Carpetas

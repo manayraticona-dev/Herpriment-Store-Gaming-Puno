@@ -1,4 +1,4 @@
--- Herpriment Store - las 15 consultas de algebra relacional
+-- Herpriment Store - las 18 consultas de algebra relacional
 -- QUÉ HACE: el SQL de cada consulta de docs/consultas-algebra.md.
 -- POR QUÉ ASÍ: muestra cada operador del algebra con el estilo de clase.
 -- CÓMO EXPLICARLO: "cada SELECT es la traduccion de su expresion de algebra".
@@ -153,3 +153,43 @@ WHERE ACTIVO AND STOCK <= STOCK_MINIMO
   AND ID_PRODUCTO NOT IN (SELECT ID_PRODUCTO
                           FROM ENTRADA_INVENTARIO
                           WHERE FECHA >= DATEADD(-90 DAY TO CURRENT_TIMESTAMP));
+
+-- ============================================
+-- 16) "Productos nuevos vendidos que nunca tuvieron reclamo de garantia"   (diferencia, v1.1)
+-- ============================================
+SELECT P.CODIGO, P.NOMBRE
+FROM PRODUCTO P
+WHERE P.CONDICION = 'NUEVO'
+  AND P.ID_PRODUCTO IN (SELECT D.ID_PRODUCTO
+                        FROM VENTA_PRODUCTO D
+                        INNER JOIN VENTA V ON V.ID_VENTA = D.ID_VENTA
+                        WHERE V.ESTADO = 'EMITIDA')
+  AND P.ID_PRODUCTO NOT IN (SELECT R.ID_PRODUCTO FROM RECLAMO_GARANTIA R);
+
+-- ============================================
+-- 17) "Cajeros con mas de un cierre con faltante"   (agrupar con HAVING, v1.1)
+-- ============================================
+-- V_CAJA_TURNO ya calcula DIFERENCIA = contado - esperado. Faltante = diferencia negativa.
+SELECT CAJERO, COUNT(*) AS CIERRES_CON_FALTANTE, SUM(DIFERENCIA) AS TOTAL_FALTANTE
+FROM V_CAJA_TURNO
+WHERE ESTADO = 'CERRADA' AND DIFERENCIA < 0
+GROUP BY CAJERO
+HAVING COUNT(*) > 1;
+
+-- ============================================
+-- 18) "Supervisores que aprobaron todos los tipos de operacion"   (division, v1.1)
+-- ============================================
+-- Un par (quien autorizo, tipo) por cada aprobacion; si un supervisor tiene los 3 tipos, aprobo todo.
+SELECT U.ID_USUARIO, U.NOMBRE_COMPLETO
+FROM (SELECT ID_USUARIO_AUTORIZA AS ID_USUARIO, 'DESCUENTO' AS TIPO
+      FROM VENTA_PRODUCTO WHERE ID_USUARIO_AUTORIZA IS NOT NULL
+      UNION
+      SELECT ID_USUARIO_AUTORIZA_ANULACION, 'ANULACION'
+      FROM VENTA WHERE ID_USUARIO_AUTORIZA_ANULACION IS NOT NULL
+      UNION
+      SELECT ID_USUARIO_AUTORIZA, 'GARANTIA'
+      FROM RECLAMO_GARANTIA WHERE ID_USUARIO_AUTORIZA IS NOT NULL) A
+INNER JOIN USUARIO U ON U.ID_USUARIO = A.ID_USUARIO
+WHERE U.ROL = 'SUPERVISOR'
+GROUP BY U.ID_USUARIO, U.NOMBRE_COMPLETO
+HAVING COUNT(DISTINCT A.TIPO) = 3;
